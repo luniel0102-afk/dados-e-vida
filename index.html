@@ -152,6 +152,126 @@ button[aria-pressed=true]{border-image-source:url(m_ouro.png)!important}#die,#fa
 #emos{width:min(19rem,calc(100% - 1rem))!important;max-height:15rem!important;gap:.3rem!important}
 #chat #emos button{border:0!important;border-image:none!important;padding:0!important;background:none!important;min-width:0;min-height:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
 #chat #emos .emo{width:100%!important;height:auto!important;max-width:3.2rem;aspect-ratio:1}
+
+/* ===== Atualização: imagens como variáveis, tema editável e proporções ===== */
+:root{--img-emotes:url(emotes.png);--img-estrela:url(estrela.png);--img-estrela_azul:url(estrela_azul.png);--img-icones:url(icones.png);--img-luas:url(luas.png);--img-m_azul:url(m_azul.png);--img-m_bege:url(m_bege.png);--img-m_ouro:url(m_ouro.png);--img-m_roxo:url(m_roxo.png);--img-m_verde:url(m_verde.png);--img-m_verm:url(m_verm.png);--img-r_comum:url(r_comum.png);--img-r_epico:url(r_epico.png);--img-r_incomum:url(r_incomum.png);--img-r_lendario:url(r_lendario.png);--img-r_raro:url(r_raro.png);--img-sprites:url(sprites.png);--img-ui_botao:url(ui_botao.png);--img-ui_ouro:url(ui_ouro.png);--img-ui_painel:url(ui_painel.png)}
+
+/* ---- 3) Tema editável -------------------------------------------------
+   Estes são os valores padrão. Dentro da mesa, o painel "Aparência"
+   (engrenagem) troca cada um deles e guarda a escolha no aparelho.      */
+:root,:root[data-theme]{
+  --bg:#121330;            /* fundo da tela */
+  --panel:#121330;         /* fundo dos painéis e botões */
+  --ink:#f6efd8;           /* texto */
+  --mut:#c9b79a;           /* texto secundário */
+  --gold:#c8a856;          /* destaque */
+  --die:#416a92;           /* dado */
+  --campo:#0f1414;         /* fundo dos campos de digitar */
+  --campo-borda:#9a7f68;   /* contorno dos campos */
+  --ativo:#7a6120;         /* botão selecionado */
+  --hp:#f2bd16;            /* barra de vida */
+  --escala:1;              /* tamanho geral do texto */
+  --moldura-painel:var(--img-m_ouro);
+  --moldura-ficha:var(--img-m_azul);
+  --moldura-batalha:var(--img-m_verm);
+  --moldura-dados:var(--img-m_roxo);
+  --moldura-chat:var(--img-m_azul);
+  --moldura-cartao:var(--img-m_bege);
+  --moldura-botao:var(--img-m_bege);
+  --moldura-ativo:var(--img-m_ouro);
+}
+html{font-size:calc(100% * var(--escala))}
+section,.carta,button,#chat,#roll,#minilog{background:var(--panel)!important}
+button[aria-pressed=true],#cartas button[aria-pressed=true]{background:var(--ativo)!important}
+#die,#fab,#chatfab{background:var(--die)!important}
+input,select,textarea{background:var(--campo)!important;border-color:var(--campo-borda)!important}
+#hpb .fill{background:var(--hp)!important}
+section,#chat,#roll{border-image-source:var(--moldura-painel)!important}
+#vit{border-image-source:var(--moldura-ficha)!important}
+#bat,#pedir{border-image-source:var(--moldura-batalha)!important}
+#roll{border-image-source:var(--moldura-dados)!important}
+#chat{border-image-source:var(--moldura-chat)!important}
+.carta:not([class*=rar-]),#minilog{border-image-source:var(--moldura-cartao)!important}
+button,#chat button,#roll button{border-image-source:var(--moldura-botao)!important}
+button[aria-pressed=true],#chat button[aria-pressed=true],#roll button[aria-pressed=true]{border-image-source:var(--moldura-ativo)!important}
+#die,#fab,#chatfab,#chat #emos button{border-image:none!important}
+
+/* Painel "Aparência" */
+#aparencia{margin:1rem 0;text-align:left}
+#aparencia summary{font-size:1.4rem;text-align:center}
+#aparencia h3{margin:.8rem 0 .3rem;color:var(--gold)}
+#aparencia .ap-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem}
+#aparencia label{display:flex;flex-direction:column;gap:.2rem;min-width:0;color:var(--mut)}
+#aparencia input[type=color]{width:100%;height:44px;padding:2px;cursor:pointer}
+#aparencia input[type=range]{width:100%;min-height:44px;border:0!important;background:none!important;accent-color:var(--gold)}
+#aparencia select{width:100%}
+#aparencia .row{margin-top:.8rem}
+body.jog #aparencia{display:block!important}
+
+/* ---- 4) Proporções ------------------------------------------------------
+   Celular (até 599px), tablet (600–899px) e computador (900px ou mais).   */
+
+/* Texto dos campos acompanha o resto da tela (16px no mínimo: sem zoom no iPhone) */
+input,select,textarea{font-size:max(16px,1.15rem)!important}
+#vit .top input{font-size:max(16px,1.05rem)!important}
+
+/* Personagens da "Aparência na batalha": botões iguais, figura centralizada */
+#spr12{justify-content:center;gap:.4rem}
+#spr12 button{flex:0 0 calc(25% - .4rem);min-height:4.6rem;align-items:center}
+#spr12 .mini-spr{margin:0!important;flex:none}
+
+/* Dados mais compactos para caber em telas baixas */
+#stage{height:clamp(8.5rem,24dvh,12rem)}
+#msg{min-height:2.4rem}
+
+/* Celular e tablet */
+@media(max-width:899px){
+  #roll .row{margin:.4rem 0}
+  #dice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
+  #dice button{min-width:0;padding:0!important}
+}
+@media(max-width:899px) and (max-height:780px){
+  #stage{height:7.5rem}
+  #die{width:6.5rem;height:6.5rem;font-size:3rem}
+}
+@media(max-width:359px){
+  .hud nav button{font-size:.9rem}
+  .hud #vit{grid-template-columns:3rem 1fr 5.6rem}
+}
+
+/* Tablet: usa a largura da tela em vez de uma coluna estreita */
+@media(min-width:600px) and (max-width:899px){
+  .hud main,.hud #chat,.hud #roll{max-width:46rem;width:min(100%,46rem)}
+  #centro>section,#menu{max-width:none}
+}
+
+/* Tablet e computador: atributos em duas colunas */
+@media(min-width:600px){
+  #attr.grid{grid-template-columns:1fr 1fr!important}
+  #attr #sorte{grid-column:1/-1}
+}
+
+/* Computador: três colunas equilibradas, com limite em telas muito largas */
+@media(min-width:900px){
+  .hud main{
+    grid-template-columns:minmax(18rem,1.15fr) minmax(16rem,1fr) minmax(17rem,1fr);
+    max-width:112rem;margin:0 auto;gap:.5rem .8rem;
+  }
+  #pedir{max-width:38rem;margin:0 auto}
+  /* Meio: batalha em cima e dados embaixo. Direita: chat na altura toda. */
+  #meio{display:flex;flex-direction:column;gap:.5rem}
+  #meio>#bat{flex:0 0 auto;margin:0}
+  .hud #roll{flex:0 0 auto;margin:0 auto;width:100%;max-width:38rem;padding:.4rem .6rem .6rem!important}
+  #roll .row{margin:.4rem 0}
+  #lado{display:flex;flex-direction:column}
+  .hud #chat{display:flex;flex-direction:column;flex:1 1 0;min-height:0;margin:0}
+  .hud #chat #linhas{flex:1 1 0;height:auto;min-height:6rem}
+}
+/* Computador com tela baixa (notebooks): dado menor para sobrar espaço ao chat */
+@media(min-width:900px) and (max-height:820px){
+  #stage{height:7rem}
+  #die{width:6rem;height:6rem;font-size:2.6rem}
+}
 </style></head><body><div id="porta"><h1>Mesa de RPG</h1><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div><button id="conv">Entrar como convidado</button></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
@@ -185,6 +305,9 @@ button[aria-pressed=true]{border-image-source:url(m_ouro.png)!important}#die,#fa
 <div class="row"><button id="dmg" disabled>Usar como dano</button><button id="heal" disabled>Usar como cura</button><button id="spend" disabled>Gastar mana</button><button id="rest" disabled>Recuperar mana</button><button id="reset">Restaurar tudo</button></div></section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script>/* Painel de aparência */
+(()=>{var p={bg:"Fundo da tela",panel:"Painéis e botões",ink:"Texto",gold:"Destaque",die:"Dado",campo:"Campos de digitar",ativo:"Botão selecionado",hp:"Barra de vida"},f={ficha:"Ficha (vida e mana)",batalha:"Batalha",dados:"Dados",chat:"Chat",painel:"Demais painéis",cartao:"Cartões",botao:"Botões",ativo:"Botão selecionado"},b={m_ouro:"Ouro",m_azul:"Azul",m_verm:"Vermelha",m_roxo:"Roxa",m_verde:"Verde",m_bege:"Bege",nenhuma:"Sem moldura"};var x={cores:{bg:"#121330",panel:"#121330",ink:"#f6efd8",gold:"#c8a856",die:"#416a92",campo:"#0f1414",ativo:"#7a6120",hp:"#f2bd16"},molduras:{ficha:"m_azul",batalha:"m_verm",dados:"m_roxo",chat:"m_azul",painel:"m_ouro",cartao:"m_bege",botao:"m_bege",ativo:"m_ouro"},escala:1},k=(e)=>typeof e==="string"&&/^#[0-9a-f]{6}$/i.test(e),u=(e)=>typeof e==="object"&&e!==null&&!Array.isArray(e);function d(e){let a={cores:{...x.cores},molduras:{...x.molduras},escala:x.escala};if(!u(e))return a;let t=u(e.cores)?e.cores:{};for(let l of Object.keys(p)){let c=t[l];if(k(c))a.cores[l]=c}let n=u(e.molduras)?e.molduras:{};for(let l of Object.keys(f)){let c=n[l];if(typeof c==="string"&&c in b)a.molduras[l]=c}let i=Number(e.escala);if(Number.isFinite(i)&&i>0)a.escala=Math.min(1.3,Math.max(0.85,i));return a}var S="tema";function T(){try{let e=localStorage.getItem(S);if(e)return d(JSON.parse(e));let a=JSON.parse(localStorage.getItem("fundo")??"null");if(u(a)&&k(a.cor)){let t=d(null);return t.cores.bg=t.cores.panel=a.cor,t}}catch{}return d(null)}function v(e){try{localStorage.setItem(S,JSON.stringify(e))}catch{}}function h(e){let a=document.documentElement.style;for(let t of Object.keys(p))a.setProperty(`--${t}`,e.cores[t]);for(let t of Object.keys(f)){let n=e.molduras[t];a.setProperty(`--moldura-${t}`,n==="nenhuma"?"none":`var(--img-${n})`)}a.setProperty("--escala",String(e.escala))}function _(){h(T())}function o(e,a={},...t){let n=document.createElement(e);if(a.className)n.className=a.className;if(a.textContent)n.textContent=a.textContent;return n.append(...t),n}function O(){let e=T();h(e);let a=o("div"),t=()=>{h(e),v(e)},n=()=>{let l=o("div",{className:"ap-grade"});for(let m of Object.keys(p)){let s=document.createElement("input");s.type="color",s.value=e.cores[m],s.oninput=()=>{e.cores[m]=s.value,t()},l.append(o("label",{},p[m],s))}let c=o("div",{className:"ap-grade"});for(let m of Object.keys(f)){let s=document.createElement("select");for(let A of Object.keys(b))s.append(new Option(b[A],A));s.value=e.molduras[m],s.onchange=()=>{e.molduras[m]=s.value,t()},c.append(o("label",{},f[m],s))}let y=o("span"),r=document.createElement("input");r.type="range",r.min=String(85),r.max=String(130),r.step="5",r.value=String(Math.round(e.escala*100)),r.setAttribute("aria-label","Tamanho do texto");let C=()=>y.textContent=`Tamanho do texto: ${r.value}%`;r.oninput=C,r.onchange=()=>{e.escala=Number(r.value)/100,t()},C();let g=document.createElement("button");g.textContent="Restaurar aparência padrão",g.onclick=()=>{e=d(null),t(),n()},a.replaceChildren(o("h3",{textContent:"Cores"}),l,o("h3",{textContent:"Molduras"}),c,o("h3",{textContent:"Texto"}),o("label",{},y,r),o("div",{className:"row"},g),o("p",{textContent:"A aparência fica guardada só neste aparelho."}))};n();let i=o("details",{},o("summary",{textContent:"\uD83C\uDFA8 Aparência"}),a);return i.id="aparencia",i}window.Tema={aplicarTemaSalvo:_,montarPainelTema:O};})();
+Tema.aplicarTemaSalvo();</script>
 <script>
 const G=i=>document.getElementById(i),porta=G('porta');
 const firme=v=>JSON.stringify(v,(k,o)=>o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).sort()):o);
@@ -557,11 +680,8 @@ conversa=async()=>{let q=db.from('msgs').select().eq('sala',nuvem.sala).eq('tipo
 const{data:l}=await q.order('id',{ascending:false}).limit(50);
 caixa.replaceChildren(...(l||[]).reverse().map(m=>{const e=/^:e(\d+):$/.exec(m.texto);return E('p',{},aba==='chat'?E('b',{textContent:m.nome+': '}):'',e&&+e[1]<25?emo(+e[1]):m.texto)}));caixa.scrollTop=1e9};
 nuvem.msg=()=>{if($('chat').hidden){novas++;marca5()}else conversa()};setInterval(()=>{if(!$('chat').hidden&&aba==='chat')conversa()},10000);
-// fundo configurável
-let fundo={cor:'#2a090b',mexe:true};try{Object.assign(fundo,JSON.parse(localStorage.fundo))}catch(e){}
-const pinta=()=>{document.documentElement.style.setProperty('--bg',fundo.cor);document.body.classList.toggle('anda',fundo.mexe);try{localStorage.fundo=JSON.stringify(fundo)}catch(e){}};
-const corI=E('input',{type:'color',value:fundo.cor,oninput(){fundo.cor=corI.value;pinta()}}),mexe=E('input',{type:'checkbox',checked:fundo.mexe,onchange(){fundo.mexe=mexe.checked;pinta()}});
-document.querySelector('main').append(E('details',{id:'fundo'},E('summary',{},icone('cor'),' Opções do fundo'),E('label',{},'Cor ',corI),E('label',{},mexe,' Movimento suave')));pinta();
+// aparência configurável (cores, molduras e tamanho do texto)
+document.querySelector('main').append(Tema.montarPainelTema());
 // Sorte no máximo 6
 const toca5=tiles.Sorte.onclick;tiles.Sorte.onclick=e=>{if(!data.pool.length&&val('pts')>0&&val('Sorte')>=6)return numero('Sorte máxima: 6','#ffc83d');toca5(e)};
 // rolagens fora de batalha chegam ao mestre
@@ -666,7 +786,7 @@ return{el:E('div',{className:'arena12'},E('div',{className:'faixa'}),E('div',{cl
 const pctDe=(k,st)=>{const f=k&&(nuvem.mestre||nuvem.donos[k]===nuvem.eu)?abrir(k):null;return f?Math.max(0,Math.min(100,+(f.hpc??f.hpx??60)/+(f.hpx??60)*100)):({ferido:60,morrendo:20,morto:0}[st]??100)};
 // sprite da ficha
 const esc=E('div',{className:'row',id:'spr12'});document.querySelectorAll('.tab')[0].append(E('p',{textContent:'Aparência na batalha'}),esc);
-const escolhas=()=>esc.replaceChildren(...['Cavaleiro','Orc','Demônio','Sangue','Arcano','Patrulheiro','Paladino'].map((t,i)=>{const s=E('span',{className:'mini-spr'});s.style.backgroundPosition=`-16px -${i*4*112+48}px`;return E('button',{ariaLabel:t,ariaPressed:String(spriteDe(mesa.ativa)===i),onclick(){data.sprite=i;save();escolhas()}},s)}));
+const escolhas=()=>esc.replaceChildren(...['Cavaleiro','Orc','Demônio','Sangue','Arcano','Patrulheiro','Paladino'].map((t,i)=>{const s=E('span',{className:'mini-spr'});s.style.setProperty('background-position',`-16px -${i*4*112+48}px`,'important');return E('button',{ariaLabel:t,ariaPressed:String(spriteDe(mesa.ativa)===i),onclick(){data.sprite=i;save();escolhas()}},s)}));
 const t12=trocar;trocar=k=>{t12(k);escolhas()};escolhas();
 nuvem.hud=()=>{
 const main=document.querySelector('main'),navs=[...document.querySelectorAll('nav button')],telas12=[...document.querySelectorAll('.tab')];telas12[4].id='bat';
@@ -681,12 +801,12 @@ if(nuvem.mestre)centro.append($('quem').parentNode);
 centro.append($('vitrine'),document.querySelector('nav'),...telas12,menu);
 menu.append(...[...main.children].filter(e=>e!==$('vit')));
 main.replaceChildren($('vit'),centro,E('div',{id:'rodape'},log,barra));
-if(largo){meio.append(telas12[4]);lado.append($('chat'),$('roll'));main.append(meio,lado);$('chat').hidden=$('roll').hidden=false;navs.forEach(b=>b.addEventListener('click',()=>telas12[4].hidden=false))}
+if(largo){meio.append(telas12[4],$('roll'));lado.append($('chat'));main.append(meio,lado);$('chat').hidden=$('roll').hidden=false;navs.forEach(b=>b.addEventListener('click',()=>telas12[4].hidden=false))}
 const fecha=t=>E('button',{className:'fechar',textContent:t});
 menu.prepend(fecha('✕ Fechar menu'));centro.prepend(Object.assign(fecha('← Voltar'),{id:'voltar'}));
 if(!largo){$('roll').prepend(fecha('✕ Fechar'));const x=$('chat').querySelector('[aria-label=Fechar]');x.onclick=null;x.removeAttribute('onclick');x.classList.add('fechar')}
 telas12[4].prepend(E('p',{id:'espera',textContent:'As batalhas aparecem aqui quando o mestre iniciar.'}));
-document.body.classList.add('hud');vista('ficha');
+document.body.classList.add('hud');vista('ficha');if(largo)conversa();matchMedia('(min-width:900px)').addEventListener('change',()=>location.reload());
 mini();
 };
 var mini=async()=>{const{data:l}=await db.from('msgs').select().eq('sala',nuvem.sala).eq('tipo','log').order('id',{ascending:false}).limit(1);$('minilog')&&($('minilog').textContent=l?.[0]?.texto||'Nada aconteceu ainda.')};
