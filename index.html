@@ -126,7 +126,12 @@ body:not(.jog) #espera{display:none}
 #voltar{display:none;width:100%;margin-bottom:.4rem}body[data-v=tela] #voltar{display:block}
 @media(max-width:899px){.hud #chat:not([hidden]){display:flex!important;flex-direction:column;top:var(--vt,0px);bottom:auto;height:var(--vh,100dvh);max-height:none;z-index:30;margin:0 auto;padding:calc(.4rem + env(safe-area-inset-top,0px)) .5rem .5rem!important}
 .hud #chat #linhas{flex:1;height:auto;min-height:0}.hud #chat>.row>.fechar{display:block!important}.hud #chat p:last-child{display:none}}
-@media(min-width:900px){.hud #chat{position:relative!important}}
+@media(min-width:900px){
+  .hud main{grid-template-rows:auto auto 1fr;align-items:start}
+  #meio,#lado{height:100%}
+  .hud #chat{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important}
+  .hud #roll{bottom:auto!important}
+}
 #emos{left:.5rem!important;right:auto!important;width:min(18rem,calc(100% - 1rem));max-height:14rem;overflow-y:auto;grid-template-columns:repeat(5,minmax(0,1fr));gap:.2rem;padding:.4rem;bottom:calc(5rem + env(safe-area-inset-bottom,0px))!important}
 #emos:not([hidden]){display:grid}#emos button{min-width:0;min-height:44px;padding:0!important}#emos .emo{width:2.5rem;height:2.5rem;max-width:100%}
 
@@ -144,6 +149,9 @@ button[aria-pressed=true]{border-image-source:url(m_ouro.png)!important}#die,#fa
 #vit label[for=hpc],#vit label[for=mpc]{display:flex;align-items:center;gap:.2rem}
 #vit label[for=hpc]::before,#vit label[for=mpc]::before{content:'';width:1.1rem;height:1.1rem;background:url(icones.png) 16.666% 0/700% 600%;image-rendering:pixelated}#vit label[for=mpc]::before{background-position:0 0}
 .hud #vit{grid-template-columns:3.4rem 1fr 6.5rem}
+#emos{width:min(19rem,calc(100% - 1rem))!important;max-height:15rem!important;gap:.3rem!important}
+#chat #emos button{border:0!important;border-image:none!important;padding:0!important;background:none!important;min-width:0;min-height:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+#chat #emos .emo{width:100%!important;height:auto!important;max-width:3.2rem;aspect-ratio:1}
 </style></head><body><div id="porta"><h1>Mesa de RPG</h1><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div><button id="conv">Entrar como convidado</button></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
@@ -301,7 +309,7 @@ function draw(){const max=Math.max(1,+x.value||1),v=Math.max(0,Math.min(max,+c.v
 ch.style.transitionDelay=hit?'.4s':'0s';fl.style.width=ch.style.width=pct+'%';fl.style.background=color(pct);
 if(changed&&!calm)bar.animate(hit?[{transform:'translateX(-8px) scaleY(1.4)',filter:'brightness(3)'},{transform:'translateX(7px)'},{transform:'translateX(-4px)'},{transform:'none'}]:[{filter:'brightness(1.8)',transform:'scaleY(1.2)'},{transform:'none'}],{duration:350})}
 function set(v){c.value=Math.max(0,Math.min(+x.value||1,v));data[k+'c']=c.value;save();draw()}
-c.onchange=()=>set(+c.value||0);x.onchange=()=>set(+c.value||0);draw();
+c.onchange=()=>set(+c.value||0);x.onchange=()=>set(+x.value||0);draw();
 return{add:d=>set((+c.value||0)+d),full:()=>set(+x.value||1)}}
 const vida=vital('hp',p=>p>50?'#69d678':p>25?'#e8cd55':'#e45850'),mana=vital('mp',()=>'#4aa8ff');
 $('dmg').onclick=()=>{vida.add(-last);beep(90,.2)};
