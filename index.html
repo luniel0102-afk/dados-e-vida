@@ -62,13 +62,22 @@ body.jog :is(#up,#vale,#zera,#rival,#lutar){display:none!important}body.jog #hab
 body.jog :is(#dmg,#heal,#spend,#rest,#reset){display:none!important}
 :root,:root[data-theme=dark],:root[data-theme=light]{--bg:#2a090b;--ink:#f7ecd2;--mut:#c9b79a;--panel:#171d1d;--die:#416a92;--gold:#f0c878;color-scheme:dark}
 body{background:var(--bg) repeating-conic-gradient(#ffffff06 0 25%,transparent 0 50%) 0 0/64px 64px}#tema{display:none}
-section,.carta{border-style:solid;border-width:18px;border-image:url(ui_painel.png) 30 fill/18px stretch;background:none;border-radius:0;padding:.3rem}
-#vit{border-width:22px;border-image:url(ui_ouro.png) 30 fill/22px stretch}
+section,.carta{border-style:solid;border-width:11px 15px;border-image:url(ui_painel.png) 22 30 fill/11px 15px stretch;background:none;border-radius:0;padding:.3rem}
+#vit{border-width:11px 15px;border-image:url(ui_ouro.png) 22 30 fill/11px 15px stretch}
 button{border-style:solid!important;border-width:9px!important;border-image:url(ui_botao.png) 18 fill/9px stretch!important;background:none!important;border-radius:0!important;padding:0 .5rem}
 button[aria-pressed=true],#cartas button[aria-pressed=true]{filter:brightness(1.8) sepia(.6)}button:active{transform:scale(.94)}
 #die,#fab,#chatfab{border-image:none!important;border:0!important;background:var(--die)!important}#fab,#chatfab{border-radius:50%!important;border:3px solid var(--gold)!important}
 input,select,textarea{border:2px solid #9a7f68!important;background:#0f1414!important;color:var(--ink);font-size:max(16px,1em);max-width:100%}
 #arena,#porta{background:var(--bg)}
+#chat{background:#171d1d!important;max-height:85dvh;overflow:visible}#envio{position:relative}
+#emos{position:absolute;left:.5rem;right:.5rem;bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));background:#171d1d;border:3px solid var(--gold);padding:.4rem;z-index:6;max-height:45dvh;overflow:auto}#emos[hidden]{display:none}
+body.conversando :is(#fab,#chatfab,#roll){display:none!important}
+#selo{position:absolute;top:-6px;right:-6px;min-width:1.5rem;border-radius:1rem;background:#e45850;color:#fff;font-size:1rem}
+.ic{width:1.3em;height:1.3em;vertical-align:-.25em;margin-right:.25em;fill:none;stroke:#8d8d8d;stroke-width:2;transition:transform .2s cubic-bezier(.3,3,.5,1),stroke .2s}
+button:is(:hover,:active,[aria-pressed=true]) .ic,.carta .ic,#cartas .ic,#fundo .ic{stroke:var(--gold)}button:active .ic{transform:scale(1.3)}#chatfab .ic{width:2rem;height:2rem;margin:0;stroke:#fff}
+.palco>div>b{position:relative;z-index:3;background:#000a;padding:0 .4rem;max-width:100%;overflow-wrap:anywhere}.spr{pointer-events:none;position:relative;z-index:1}
+#fundo{margin:1rem 0;text-align:center}#fundo label{display:block;margin:.4rem}
+body.anda{animation:fundo 24s linear infinite}@keyframes fundo{to{background-position:64px 64px}}@media(prefers-reduced-motion:reduce){body.anda{animation:none}}
 </style></head><body><div id="porta"><h1>Mesa de RPG</h1><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
@@ -354,8 +363,8 @@ ver.onclick=()=>{data.visivel=!data.visivel;save();nuvem.painel()};
 $('cartas').after(E('div',{className:'row'},ver),E('div',{className:'row'},qtd,mot,E('button',{textContent:'💚 Curar',onclick:()=>efeito(1)}),E('button',{textContent:'💥 Dano',onclick:()=>efeito(-1)})));
 nuvem.painel=()=>{painel();ver.hidden=!data.monstro;ver.textContent=data.visivel?'👁 Jogadores veem este monstro':'🙈 Monstro escondido';publicaVitrine()};publica();nuvem.painel()};
 // desafio com atributo: 19 ou 20 dá +12
-const vant=(k,a)=>k&&+abrir(k)[a]>=19&&+abrir(k)[a]<=20?12:0;
-$('pedirb').onclick=async()=>{const f=$('alvo').value,m=$('mon').value,a=$('patr').value;if(!f)return numero('Sem jogadores','#ffc83d');await ok(db.from('duelos').insert({sala:nuvem.sala,jogador:nuvem.donos[f],ficha:f,monstro:m,dj:+$('pd').value,dano:+$('pdano').value,vale:$('pvale').getAttribute('aria-pressed')==='true',vj:vant(f,a),vm:vant(m,a)}));if(vant(f,a))numero('+12 jogador','#ffc83d');nuvem.duelo()};
+const vant=(k,a)=>k&&+abrir(k)[a]>=19?6:+abrir(k)[a]>=16?2:0;
+$('pedirb').onclick=async()=>{const f=$('alvo').value,m=$('mon').value,a=$('patr').value;if(!f)return numero('Sem jogadores','#ffc83d');await ok(db.from('duelos').insert({sala:nuvem.sala,jogador:nuvem.donos[f],ficha:f,monstro:m,dj:+$('pd').value,dano:+$('pdano').value,vale:$('pvale').getAttribute('aria-pressed')==='true',vj:vant(f,a),vm:vant(m,a)}));if(vant(f,a))numero('+'+vant(f,a)+' jogador','#ffc83d');nuvem.duelo()};
 const troca=trocar;trocar=k=>{troca(k);limpa();besta();$('usos').replaceChildren();nuvem.painel?.()};
 nuvem.vitrine=vitrine;nuvem.bib=()=>{publica();mostraBib()};mostraBib();besta();vitrine();
 // ===== batalha com sprites =====
@@ -400,7 +409,7 @@ const vai=E('button',{textContent:'🎲 Rolar!',async onclick(){const acao=sel.v
 (function gira(){die.textContent=d(faces);beep(200+i*30,.04);die.animate([{transform:'rotate(-30deg) scale(1.2)'},{transform:'none'}],90);
 if(i%4===0){const b=Math.random()<.5?h:m;b.toca(Math.random()<.7?1:2,false)}if(i++<20)return setTimeout(gira,60+i*6);
 (async()=>{const b=Math.trunc(+bonus.value)||0;try{await ok(db.rpc('rolar',{d:x.id,bonus:b,acao,h:hs.value===''?null:+hs.value,faces}));chave='';nuvem.duelo()}catch(e){numero(e.message,'#ff6b5e');vai.disabled=false}})()})()}});
-die.textContent=nuvem.mestre?'?':'d'+x.dj;corpo.append(E('div',{className:'row'},sel,hs),E('div',{className:'row'},nuvem.mestre?dado:'',E('label',{textContent:'Bônus '},bonus),vai));if(nuvem.mestre)corpo.append(cancela())};
+die.textContent=nuvem.mestre?'?':'d'+x.dj;corpo.append(E('div',{className:'row'},sel,hs),E('div',{className:'row'},nuvem.mestre?dado:'',nuvem.mestre?E('label',{textContent:'Bônus '},bonus):'',vai));if(nuvem.mestre)corpo.append(cancela())};
 // habilidades: nome, descrição e custo
 const bc=E('input',{id:'bc',type:'number',placeholder:'Custo de mana *',ariaLabel:'Custo de mana'});$('bdesc').after(bc);
 $('bs').onclick=()=>{const n=$('bn').value.trim(),dd=$('bdesc').value.trim(),c=Math.trunc(+bc.value);if(!n||!dd||!(c>0))return numero('Nome, descrição e custo!','#ffc83d');bib.push({n,d:dd,c,pub:false});grava('biblioteca',bib);$('bn').value=$('bdesc').value=bc.value='';mostraBib()};
@@ -452,6 +461,31 @@ vitrine=()=>{$('vitrine').replaceChildren(...ler('vitrine',[]).map(m=>E('div',{c
 nuvem.vitrine=vitrine;
 if(!nuvem.mestre)for(const i of['hpc','hpx','mpc','mpx','lv'])$(i).readOnly=true;
 const ult=trocar;trocar=k=>{ult(k);itens();rotulo()};habs();itens();rotulo();vitrine();mostraBib();
+// ===== interface 5 =====
+const P={chat:'M4 4h16v12H10l-5 4v-4H4z',smile:'M4 4h16v16H4zM8 9h1M15 9h1M8 14l2 2h4l2-2',heroi:'M6 20v-9l6-7 6 7v9h-4v-6h-4v6z',monstro:'M5 3l3 5h8l3-5v11l-4 6H9l-4-6zM9 12h1M14 12h1',olho:'M2 12l5-6h10l5 6-5 6H7zM11 11h2v2h-2z',oculto:'M2 12l5-6h10l5 6-5 6H7zM4 4l16 16',cor:'M12 3l8 9v4l-4 5H8l-4-5v-4zM9 14h1'};
+const icone=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','ic ic-'+n);s.innerHTML=`<path d="${P[n]}"/>`;return s};
+const MAPA={'💬':'chat','😀':'smile','🧙':'heroi','👹':'monstro','👁':'olho','🙈':'oculto'},RE=/(💬|😀|🧙|👹|👁|🙈)\uFE0F?\s*/u;
+const troca5=raiz=>{const w=document.createTreeWalker(raiz,4),nos=[];while(w.nextNode())if(RE.test(w.currentNode.data))nos.push(w.currentNode);
+for(const t of nos){const m=RE.exec(t.data),pai=t.parentNode;t.data=t.data.replace(RE,'');if(pai&&pai.tagName!=='OPTION')pai.insertBefore(icone(MAPA[m[1]]),t)}};
+new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>troca5(n.nodeType===3?n.parentNode||document.body:n)))).observe(document.body,{childList:true,subtree:true});troca5(document.body);
+// chat: esconde os botões, mensagens expiram, contador de não lidas
+let novas=0;const DURA=120000,selo=E('span',{id:'selo',hidden:true});
+const marca5=()=>{selo.hidden=!novas;selo.textContent=novas>9?'9+':novas;if(novas&&!selo.isConnected)$('chatfab').append(selo)};
+new MutationObserver(()=>{const aberto=!$('chat').hidden;document.body.classList.toggle('conversando',aberto);if(aberto){novas=0;marca5()}else $('emos').hidden=true}).observe($('chat'),{attributes:true,attributeFilter:['hidden']});
+conversa=async()=>{let q=db.from('msgs').select().eq('sala',nuvem.sala).eq('tipo',aba);if(aba==='chat')q=q.gt('criado',new Date(Date.now()-DURA).toISOString());
+const{data:l}=await q.order('id',{ascending:false}).limit(40);
+caixa.replaceChildren(...(l||[]).reverse().map(m=>{const e=/^:e(\d+):$/.exec(m.texto);return E('p',{},aba==='chat'?E('b',{textContent:m.nome+': '}):'',e&&+e[1]<25?emo(+e[1]):m.texto)}));caixa.scrollTop=1e9};
+nuvem.msg=()=>{if($('chat').hidden){novas++;marca5()}else conversa()};setInterval(()=>{if(!$('chat').hidden&&aba==='chat')conversa()},10000);
+// fundo configurável
+let fundo={cor:'#2a090b',mexe:true};try{Object.assign(fundo,JSON.parse(localStorage.fundo))}catch(e){}
+const pinta=()=>{document.documentElement.style.setProperty('--bg',fundo.cor);document.body.classList.toggle('anda',fundo.mexe);try{localStorage.fundo=JSON.stringify(fundo)}catch(e){}};
+const corI=E('input',{type:'color',value:fundo.cor,oninput(){fundo.cor=corI.value;pinta()}}),mexe=E('input',{type:'checkbox',checked:fundo.mexe,onchange(){fundo.mexe=mexe.checked;pinta()}});
+document.querySelector('main').append(E('details',{id:'fundo'},E('summary',{},icone('cor'),' Opções do fundo'),E('label',{},'Cor ',corI),E('label',{},mexe,' Movimento suave')));pinta();
+// Sorte no máximo 6
+const toca5=tiles.Sorte.onclick;tiles.Sorte.onclick=e=>{if(!data.pool.length&&val('pts')>0&&val('Sorte')>=6)return numero('Sorte máxima: 6','#ffc83d');toca5(e)};
+// rolagens fora de batalha chegam ao mestre
+if(!nuvem.mestre){let ant='';new MutationObserver(()=>{const t=$('msg').textContent;if(t!==ant&&t.includes('=')){ant=t;diz(`${nomeDe(mesa.ativa)} rolou ${t}`,'log')}}).observe($('msg'),{childList:true,characterData:true,subtree:true})}
+
 
 
 
