@@ -38,6 +38,13 @@ body.jog :is(#nh,#nm,#bs,#bn,#bdesc,#wsalva,#wt,#ws,#wd,.apg,details,#pedir){dis
 #porta,#arena{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:2rem 1rem;text-align:center}
 #porta input{width:100%;margin:.3rem 0}#arena .d{font-size:5rem;margin:.5rem auto;width:9rem;height:9rem;display:grid;place-items:center;background:var(--die);color:#fff;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
 #arena input{width:5rem;text-align:center}
+#porta>*{max-width:26rem;margin-left:auto;margin-right:auto}#porta button{background:var(--panel);border:2px solid var(--die)}
+#fab{bottom:calc(4.8rem + env(safe-area-inset-bottom,0px))}
+#gm{padding:.8rem}#gm summary{font-size:1.6rem;cursor:pointer}#gm button,#gm select{background:var(--bg);border:2px solid var(--die)}
+#codigao{font-size:2.6rem;text-align:center;letter-spacing:.2em;margin:.3rem 0;color:var(--die)}
+#cartas{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}#cartas button{text-align:left;overflow:hidden;min-width:0;transition:transform .15s}#cartas button:active{transform:scale(.95)}#cartas button[aria-pressed=true]{background:var(--die)}
+#cartas i{display:block;height:.6rem;border-radius:1rem;margin:.2rem 0;background:#0d0a16;overflow:hidden}#cartas i b{display:block;height:100%}
+#cartas small{display:block;font-size:1rem}
 </style></head><body><div id="porta"><h1>Mesa de RPG</h1><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
@@ -75,7 +82,7 @@ const nuvem={store:{},donos:{},espera:{},visto:{},
 ler(k,v){return nuvem.store[k]??(nuvem.store[k]=v)},
 grava(k,v){if(k==='mesa')return;nuvem.store[k]=v;if(!nuvem.mestre&&!k.startsWith('ficha'))return;clearTimeout(nuvem.espera[k]);
 nuvem.espera[k]=setTimeout(async()=>{delete nuvem.espera[k];if(firme(v)===nuvem.visto[k])return;nuvem.visto[k]=firme(v);
-const{error}=await db.from('docs').upsert({sala:nuvem.sala,chave:k,dono:nuvem.donos[k]||(nuvem.donos[k]=nuvem.eu),valor:v},{onConflict:'sala,chave'});if(error){delete nuvem.visto[k];G('estado').textContent='Não salvou: '+error.message}else G('estado').textContent='Salvo ✓'},500)},
+nuvem.painel?.();const{error}=await db.from('docs').upsert({sala:nuvem.sala,chave:k,dono:nuvem.donos[k]||(nuvem.donos[k]=nuvem.eu),valor:v},{onConflict:'sala,chave'});if(error){delete nuvem.visto[k];G('estado').textContent='Não salvou: '+error.message}else G('estado').textContent='Salvo ✓'},500)},
 async apaga(k){clearTimeout(nuvem.espera[k]);delete nuvem.store[k];await db.from('docs').delete().match({sala:nuvem.sala,chave:k})}};
 let db;
 async function ok(q){const{data,error}=await q;if(error){G('perro').textContent=error.message;throw error}return data}
@@ -86,11 +93,13 @@ async function entrar(sala){nuvem.sala=sala;const s=await ok(db.from('salas').se
 let lista=Object.keys(nuvem.store).filter(k=>k.startsWith('ficha')&&(nuvem.mestre||nuvem.donos[k]===nuvem.eu));
 if(!lista.length){const k='ficha'+nuvem.eu.slice(0,8)+Date.now();nuvem.store[k]={nome:nuvem.nome||(nuvem.mestre?'Mestre':'Herói')};lista=[k];nuvem.grava(k,nuvem.store[k])}
 nuvem.mesa={ativa:lista[0],lista};document.body.classList.toggle('jog',!nuvem.mestre);porta.remove();G('estado').textContent=(nuvem.mestre?'Mestre':'Jogador')+' · sala '+s.codigo;
+if(nuvem.mestre&&!s.codigo.trim()){const novo=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');await ok(db.from('salas').update({codigo:novo}).eq('id',sala));s.codigo=novo;G('estado').textContent='Mestre · sala '+novo}
 let publica=!!s.publica;const rotulo=()=>G('vis').textContent=publica?'Sala pública':'Sala privada';G('vis').hidden=!nuvem.mestre;rotulo();
 G('vis').onclick=async()=>{await ok(db.from('salas').update({publica:!publica}).eq('id',sala));publica=!publica;rotulo()};
 G('copiar').onclick=()=>{navigator.clipboard?.writeText(s.codigo);G('copiar').textContent='Código: '+s.codigo};
 G('trocarsala').onclick=()=>{try{delete localStorage.sala}catch(e){}setTimeout(()=>location.reload(),700)};
 iniciar();
+if(nuvem.mestre)await painelMestre(s);
 db.channel('mesa').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.new;if(r.sala===sala&&recebe(r))nuvem.atualiza(r.chave)})
 .on('postgres_changes',{event:'*',schema:'public',table:'duelos'},()=>nuvem.duelo()).subscribe();nuvem.duelo()}
 (async()=>{if(typeof URL_DB==='undefined'||URL_DB.startsWith('COLE'))return G('perro').textContent='Falta colar a URL e a chave do Supabase no config.js.';
@@ -107,9 +116,31 @@ if(error){indo=false;return G('perro').textContent=error.code==='23505'?'Esse c�
 nuvem.nome=f==='criar_sala'?'Mestre':n;abre(data)};
 G('criar').onclick=()=>vai('criar_sala',G('cod').value);G('entra').onclick=()=>vai('entrar_sala',G('cod').value);
 const botao=(t,f)=>Object.assign(document.createElement('button'),{textContent:t,onclick:f});
-if(u){const minhas=await ok(db.from('salas').select().order('codigo'));G('minhas').replaceChildren(...minhas.map(x=>botao(x.codigo+(x.mestre===u.id?' (mestre)':''),()=>abre(x.id))));
-const{data:pub}=await db.rpc('salas_publicas');G('publicas').replaceChildren(...(pub||[]).map(x=>botao(x.codigo,()=>vai('entrar_sala',x.codigo))))}
+if(u){const minhas=await ok(db.from('salas').select().order('codigo'));G('minhas').replaceChildren(...minhas.map(x=>botao((x.codigo||'Sala sem código')+(x.mestre===u.id?' (mestre)':''),()=>abre(x.id))));
+const{data:pub}=await db.rpc('salas_publicas');G('publicas').replaceChildren(...(pub||[]).filter(x=>x.codigo).map(x=>botao(x.codigo,()=>vai('entrar_sala',x.codigo))))}
 let ult;try{ult=localStorage.sala}catch(e){}if(u&&ult){const s=await ok(db.from('salas').select().eq('id',ult));if(s.length)entrar(ult)}})();
+async function painelMestre(s){
+const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e},linha=(...f)=>el('div',{className:'row'},...f);
+const gm=el('details',{id:'gm',open:true}),cartas=el('div',{id:'cartas'}),dono=el('select',{ariaLabel:'Jogador dono da ficha'}),arq=el('input',{type:'file',accept:'.json',hidden:true}),msg=el('p',{ariaLive:'polite'});
+const barraSala=G('copiar').parentNode,fichas=G('quem').parentNode,velho=G('apagar').closest('details');
+const exporta=el('button',{textContent:'⬇ Exportar backup',onclick(){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify({v:1,docs:Object.entries(nuvem.store).map(([chave,valor])=>({chave,valor,dono:nuvem.donos[chave]||nuvem.eu}))})],{type:'application/json'})),download:`backup-${s.codigo}-${new Date().toISOString().slice(0,10)}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);msg.textContent='Backup baixado. Guarde o arquivo.'}});
+const importa=el('button',{textContent:'⬆ Importar backup',onclick:()=>arq.click()});
+let membros=await ok(db.from('membros').select().eq('sala',nuvem.sala));
+let pendente=null,confirmar=el('button',{textContent:'Confirmar importação',hidden:true});
+arq.onchange=async()=>{try{const j=JSON.parse(await arq.files[0].text());if(!Array.isArray(j.docs)||!j.docs.every(d=>typeof d.chave==='string'&&d.valor&&typeof d.valor==='object'))throw 0;pendente=j.docs;confirmar.hidden=false;msg.textContent=`${pendente.length} registros no arquivo. Os de mesmo nome serão substituídos.`}catch(e){msg.textContent='Esse arquivo não é um backup válido.'}arq.value=''};
+confirmar.onclick=async()=>{confirmar.disabled=true;Object.values(nuvem.espera).forEach(clearTimeout);const tem=new Set([nuvem.eu,...membros.map(m=>m.uid)]);
+const{error}=await db.from('docs').upsert(pendente.map(d=>({sala:nuvem.sala,chave:d.chave,valor:d.valor,dono:tem.has(d.dono)?d.dono:nuvem.eu})),{onConflict:'sala,chave'});
+if(error){confirmar.disabled=false;msg.textContent='Falhou: '+error.message}else location.reload()};
+dono.onchange=async()=>{const k=nuvem.mesa.ativa;await ok(db.from('docs').update({dono:dono.value}).eq('sala',nuvem.sala).eq('chave',k));nuvem.donos[k]=dono.value;msg.textContent='Ficha entregue. O jogador deve recarregar o site.';nuvem.painel()};
+const hpAntes={};
+nuvem.painel=()=>{const L=nuvem.mesa.lista;cartas.replaceChildren(...L.map(k=>{const f=nuvem.store[k]||{},max=+(f.hpx??60)||1,hp=+(f.hpc??max),p=Math.max(0,Math.min(100,hp/max*100)),cor=p>50?'#69d678':p>25?'#e8cd55':'#e45850';
+const fill=el('b');fill.style.cssText=`width:${p}%;background:${cor}`;
+const c=el('button',{ariaPressed:k===nuvem.mesa.ativa,onclick(){G('quem').value=k;G('quem').onchange({target:G('quem')});nuvem.painel();G('vit').scrollIntoView({behavior:'smooth'})}},el('span',{textContent:(f.monstro?'👹 ':'🧙 ')+(f.nome||'Sem nome')}),el('i',{},fill),el('small',{textContent:`Vida ${hp}/${max} · Lv ${f.lv||1}`}));
+if(hp<hpAntes[k])c.animate?.([0,-8,8,-4,0].map(x=>({transform:`translateX(${x}px)`,filter:'brightness(1.6)'})),350);hpAntes[k]=hp;return c}));
+dono.replaceChildren(new Option('Mestre',nuvem.eu),...membros.map(m=>new Option(m.nome||'Jogador',m.uid)));dono.value=nuvem.donos[nuvem.mesa.ativa]||nuvem.eu};
+dono.onfocus=async()=>{membros=await ok(db.from('membros').select().eq('sala',nuvem.sala))};
+gm.append(el('summary',{textContent:'👑 Painel do mestre'}),el('div',{id:'codigao',textContent:s.codigo}),barraSala,el('h3',{textContent:'Mesa'}),cartas,fichas,linha(el('label',{textContent:'Dono da ficha '}),dono),linha(G('apagar'),G('aviso')),el('h3',{textContent:'Backup'}),linha(exporta,importa,confirmar),arq,msg);
+G('vit').before(gm);velho.hidden=true;nuvem.painel()}
 function iniciar(){
 
 const $=id=>document.getElementById(id),die=$('die'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -200,7 +231,7 @@ $('salvar').onclick=()=>{save();grava('mesa',mesa);const ok=true;$('codigo').val
 $('carregar').onclick=()=>{if(luta)return;let o;try{o=JSON.parse($('codigo').value)}catch(e){}if(!o||typeof o!=='object'||Array.isArray(o)){$('aviso').textContent='Código inválido. Cole o código inteiro.';return}const k='ficha'+Date.now();cache[k]=o;grava(k,o);mesa.lista.push(k);trocar(k);$('codigo').value='';$('aviso').textContent='Ficha carregada.'};
 confirma($('apagar'),()=>{if(luta)return;const k=mesa.ativa;mesa.lista=mesa.lista.filter(x=>x!==k);if(!mesa.lista.length){const n='ficha'+Date.now();cache[n]={};mesa.lista.push(n)}delete cache[k];nuvem.apaga(k);trocar(mesa.lista[0]);$('codigo').value='';$('aviso').textContent='Ficha apagada.'});
 const nomeDe=k=>abrir(k).nome||(abrir(k).monstro?'Monstro':'Herói');
-function menus(){const op=(v,t)=>new Option(t,v),r=$('rival').value;
+function menus(){setTimeout(()=>nuvem.painel?.());const op=(v,t)=>new Option(t,v),r=$('rival').value;
 $('quem').replaceChildren(...mesa.lista.map(k=>op(k,(abrir(k).monstro?'👹 ':'🧙 ')+nomeDe(k))));$('quem').value=mesa.ativa;
 $('rival').replaceChildren(op('','Bot de treino'),...mesa.lista.filter(k=>k!==mesa.ativa).map(k=>op(k,nomeDe(k))));$('rival').value=r===mesa.ativa?'':r;$('rn').textContent=$('rival').value?nomeDe(r):'Bot'}
 function trocar(k){mesa.ativa=k;grava('mesa',mesa);data=abrir(k);data.pool=data.pool||[];data.feitos=data.feitos||{};sel='';pick=0;
