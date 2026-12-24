@@ -45,27 +45,39 @@ body.jog :is(#nh,#nm,#bs,#bn,#bdesc,#wsalva,#wt,#ws,#wd,.apg,details,#pedir){dis
 #cartas{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}#cartas button{text-align:left;overflow:hidden;min-width:0;transition:transform .15s}#cartas button:active{transform:scale(.95)}#cartas button[aria-pressed=true]{background:var(--die)}
 #cartas i{display:block;height:.6rem;border-radius:1rem;margin:.2rem 0;background:#0d0a16;overflow:hidden}#cartas i b{display:block;height:100%}
 #cartas small{display:block;font-size:1rem}
+body.jog :is(#up,#vale,#zera,#rival,#lutar){display:none!important}body.jog #habs input{pointer-events:none}
+#fab{left:calc(1rem + env(safe-area-inset-left,0px));right:auto}#roll,#chat{left:0;right:auto}
+#chatfab{position:fixed;z-index:3;left:calc(1rem + env(safe-area-inset-left,0px));bottom:calc(9.4rem + env(safe-area-inset-bottom,0px));width:4rem;height:4rem;border-radius:50%;background:var(--die);color:#fff}#chatfab.novo{outline:4px solid var(--gold)}
+#chat{position:fixed;z-index:4;bottom:0;width:min(100%,26rem);margin:0;border:2px solid var(--die);padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))}
+#linhas{height:45vh;height:45dvh;overflow-y:auto;overscroll-behavior:contain}#linhas p{margin:.3rem 0;text-align:left;color:var(--ink);overflow-wrap:anywhere}#txt{flex:1;width:0;font-size:16px}
+.emo{display:inline-block;width:3rem;height:3rem;vertical-align:middle;border-radius:.4rem;background:url(emotes.png) 0 0/500% 500%;image-rendering:pixelated}
+#emos{display:grid;grid-template-columns:repeat(5,1fr);gap:.3rem}#emos button{padding:.2rem}
+.carta{background:var(--panel);border:2px solid var(--die);border-radius:.8rem;padding:.6rem;margin:.4rem 0}.carta p{white-space:pre-wrap;text-align:left}.carta.morrendo{border-color:#e45850;animation:pulsa 1s infinite}.carta.morto{opacity:.6}
+@keyframes pulsa{50%{transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){.carta.morrendo{animation:none}}
 </style></head><body><div id="porta"><h1>Mesa de RPG</h1><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
 <details><summary>Salvar ou apagar ficha</summary><div class="row"><button id="salvar">Salvar ficha</button><button id="apagar">Apagar ficha</button></div><textarea id="codigo" aria-label="Código da ficha" placeholder="Código de backup da ficha" style="min-height:4rem"></textarea><div class="row"><button id="carregar">Carregar código</button></div><p id="aviso" aria-live="polite"></p></details>
+<div id="vitrine"></div>
 <section id="vit"><div class="head"><input id="nome" placeholder="Nome do herói" aria-label="Nome"><label for="lv">Lv</label><input id="lv" type="number" value="1"><button id="tema" aria-label="Alternar modo escuro">☾</button></div>
 <div class="top"><label for="hpc">Vida</label><span><input id="hpc" type="number" inputmode="numeric" value="60"> / <input id="hpx" type="number" inputmode="numeric" value="60" aria-label="Vida máxima"></span></div><div class="bar" id="hpb"><i class="chunk"></i><i class="fill"></i></div>
 <div class="top"><label for="mpc">Mana</label><span><input id="mpc" type="number" inputmode="numeric" value="20"> / <input id="mpx" type="number" inputmode="numeric" value="20" aria-label="Mana máxima"></span></div><div class="bar" id="mpb"><i class="chunk"></i><i class="fill"></i></div>
 </section>
-<nav><button aria-pressed="true">Atributos</button><button aria-pressed="false">Itens</button><button aria-pressed="false">Habilidades</button><button aria-pressed="false">Notas</button><button aria-pressed="false">Batalha</button><button aria-pressed="false">Biblioteca</button><button aria-pressed="false">Mundo</button></nav>
+<nav><button aria-pressed="true">Atributos</button><button aria-pressed="false">Itens</button><button aria-pressed="false">Habilidades</button><button aria-pressed="false">Notas</button><button aria-pressed="false">Batalha</button><button aria-pressed="false">Biblioteca</button><button aria-pressed="false">Mundo</button><button aria-pressed="false">Bestiário</button></nav>
 <section class="tab"><p id="dica"></p><div class="row" id="pool"></div><div class="grid" id="attr"></div>
 <div class="row" id="edit" hidden><label>Valor <input id="ev" type="number"></label><label>Bônus <input id="eb" type="number"></label></div>
 <div class="row"><button id="gen">Rolar atributos</button><button id="up">Subir de nível</button></div></section>
 <section class="tab" hidden><div class="list" id="itens"></div><button id="addi">Adicionar item</button></section>
-<section class="tab" hidden><div class="list" id="habs"></div><button id="addh">Adicionar habilidade</button></section>
+<section class="tab" hidden><div class="list" id="habs"></div><div class="row"><button id="usar">Usar habilidade</button></div><div class="row" id="usos"></div><button id="addh">Adicionar habilidade</button></section>
 <section class="tab" hidden><textarea id="notas" aria-label="Notas" placeholder="Anotações da sessão"></textarea></section>
-<section class="tab" hidden><div id="pedir"><h3>Desafiar jogador</h3><div class="row"><select id="alvo" aria-label="Jogador"></select><select id="mon" aria-label="Monstro"></select></div><div class="row"><label>Jogador rola <select id="pd"></select></label><label>Dano <select id="pdano"></select></label></div><div class="row"><button id="pvale" aria-pressed="true">Valendo dano</button><button id="pedirb">Desafiar!</button></div><h3>Treino</h3></div><p>Escolha o oponente e seu dado.</p><div class="row"><select id="rival" aria-label="Oponente"></select></div><div class="row"><button id="vale" aria-pressed="false">Valendo dano: não</button></div><div class="row" id="arma"></div><div class="duelo"><div>Você <span id="sd">d20</span><b id="eu">?</b></div><div><span id="rn">Bot</span> <span id="bd"></span><b id="bot">?</b></div></div><p id="res" aria-live="polite"></p><div class="row"><button id="lutar">Atacar</button><button id="zera">Zerar placar</button></div><p id="placar">Você 0 x 0 Bot</p></section>
+<section class="tab" hidden><div id="pedir"><h3>Desafiar jogador</h3><div class="row"><select id="alvo" aria-label="Jogador"></select><select id="mon" aria-label="Monstro"></select></div><div class="row"><label>Jogador rola <select id="pd"></select></label><label>Dano <select id="pdano"></select></label></div><div class="row"><label>Atributo <select id="patr"><option>For</option><option>Des</option><option>Con</option><option>Sab</option><option>Int</option><option>Car</option></select></label><button id="pvale" aria-pressed="true">Valendo dano</button><button id="pedirb">Desafiar!</button></div><h3>Treino</h3></div><p>Escolha o oponente e seu dado.</p><div class="row"><select id="rival" aria-label="Oponente"></select></div><div class="row"><button id="vale" aria-pressed="false">Valendo dano: não</button></div><div class="row" id="arma"></div><div class="duelo"><div>Você <span id="sd">d20</span><b id="eu">?</b></div><div><span id="rn">Bot</span> <span id="bd"></span><b id="bot">?</b></div></div><p id="res" aria-live="polite"></p><div class="row"><button id="lutar">Atacar</button><button id="zera">Zerar placar</button></div><p id="placar">Você 0 x 0 Bot</p></section>
 <section class="tab" hidden><div class="list"><input id="bn" placeholder="Nome da habilidade" aria-label="Nome da habilidade"><textarea id="bdesc" placeholder="Descrição" aria-label="Descrição" style="min-height:4rem"></textarea></div><button id="bs">Salvar na biblioteca</button><div id="bib"></div></section>
 <section class="tab" hidden><div class="row"><select id="sec" aria-label="Seção"><option value="best">Bestiário</option><option value="itcat">Catálogo de itens</option><option value="sess">Diário de sessões</option></select></div>
 <div class="list"><input id="wt"><input id="ws"><textarea id="wd" style="min-height:4rem" placeholder="Descrição ou resumo" aria-label="Descrição"></textarea></div><button id="wsalva">Adicionar</button><div id="wlista"></div>
 </section>
+<section class="tab" hidden><div class="list"><input id="b_n" placeholder="Nome *"><textarea id="b_d" placeholder="Descrição *" style="min-height:4rem"></textarea><input id="b_v" placeholder="Vida (opcional)"><input id="b_a" placeholder="Ataque (opcional)"><input id="b_o" placeholder="Nota (opcional)"></div><button id="bsalva">Adicionar criatura</button><div id="blista"></div></section>
 </main>
+<button id="chatfab" aria-label="Chat">💬</button><section id="chat" hidden><div class="row"><button id="a_chat">Chat</button><button id="a_log">Histórico</button><button onclick="document.getElementById('chat').hidden=true" aria-label="Fechar">✕</button></div><div id="linhas"></div><div id="emos" hidden></div><div class="row" id="envio"><button id="emob" aria-label="Emotes">😀</button><input id="txt" maxlength="300" placeholder="Mensagem" aria-label="Mensagem"><button id="manda">Enviar</button></div><p style="font-size:.8rem">Emotes: arte de Feichtmeir</p></section>
 <button id="fab" aria-expanded="false">d20</button>
 <section id="roll" hidden>
 <div class="row"><input id="expr" placeholder="2d6+3" aria-label="Rolagem livre" style="width:9rem"><button id="livre">Rolar</button></div><div id="stage"><button id="die" aria-label="Rolar dado">20</button></div>
@@ -99,9 +111,9 @@ G('vis').onclick=async()=>{await ok(db.from('salas').update({publica:!publica}).
 G('copiar').onclick=()=>{navigator.clipboard?.writeText(s.codigo);G('copiar').textContent='Código: '+s.codigo};
 G('trocarsala').onclick=()=>{try{delete localStorage.sala}catch(e){}setTimeout(()=>location.reload(),700)};
 iniciar();
-if(nuvem.mestre)await painelMestre(s);
+if(nuvem.mestre){await painelMestre(s);nuvem.extra()}
 db.channel('mesa').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.new;if(r.sala===sala&&recebe(r))nuvem.atualiza(r.chave)})
-.on('postgres_changes',{event:'*',schema:'public',table:'duelos'},()=>nuvem.duelo()).subscribe();nuvem.duelo()}
+.on('postgres_changes',{event:'*',schema:'public',table:'duelos'},()=>nuvem.duelo()).on('postgres_changes',{event:'INSERT',schema:'public',table:'msgs'},p=>{if(p.new.sala===sala)nuvem.msg?.()}).subscribe();nuvem.duelo()}
 (async()=>{if(typeof URL_DB==='undefined'||URL_DB.startsWith('COLE'))return G('perro').textContent='Falta colar a URL e a chave do Supabase no config.js.';
 db=supabase.createClient(URL_DB,CHAVE);const u=(await db.auth.getSession()).data.session?.user;
 G('logar').hidden=!!u;G('salas').hidden=!u;nuvem.eu=u?.id;
@@ -175,7 +187,7 @@ function draw(){const pool=data.pool,pts=val('pts');pick=Math.min(pick,Math.max(
 $('pool').replaceChildren(...pool.map((v,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=v;b.setAttribute('aria-pressed',i===pick);b.onclick=()=>{pick=i;draw()};return b}));
 $('dica').textContent=pool.length?'Escolha um número e toque no atributo onde ele vai.':pts?`Toque num atributo para somar 1. Pontos: ${pts}`:'Toque num atributo para editar.';
 NOMES.forEach(a=>{const t=tiles[a],b=val('b'+a);t.children[1].textContent=val(a);t.children[2].textContent=b?`(${b>0?'+':''}${b})`:'';t.classList.toggle('sel',a===sel)});
-const rolou=!!(data.rolou||pool.length||Object.keys(data.feitos||{}).length);$('gen').disabled=rolou;$('gen').textContent=rolou?'Atributos já rolados':'Rolar atributos';$('ev').disabled=rolou;
+const rolou=!nuvem.mestre&&!!(data.rolou||pool.length||Object.keys(data.feitos||{}).length);$('gen').disabled=rolou;$('gen').textContent=rolou?'Atributos já rolados':'Rolar atributos';$('ev').disabled=rolou;
 $('edit').hidden=!sel;if(sel){$('ev').value=val(sel);$('eb').value=val('b'+sel)}}
 function toca(a){const pool=data.pool;
 if(pool.length&&a!=='Sorte'){const antigo=data.feitos[a],[v]=pool.splice(pick,1);if(antigo)pool.push(antigo);data[a]=data.feitos[a]=v;sel='';beep(500+v*20,.1)}
@@ -240,7 +252,7 @@ campos.filter(e=>e.isConnected).forEach(e=>e.value=e.dataset.k in data?data[e.da
 function criar(monstro){if(luta)return;const k='ficha'+Date.now();cache[k]={monstro};grava(k,cache[k]);mesa.lista.push(k);trocar(k)}
 $('nh').onclick=()=>criar(false);$('nm').onclick=()=>criar(true);
 $('quem').onchange=e=>{if(luta){e.target.value=mesa.ativa;return}trocar(e.target.value)};$('nome').addEventListener('input',menus);$('rival').onchange=menus;menus();
-const bib=ler('biblioteca',[]);
+const bib=ler(nuvem.mestre?'biblioteca':'bibpub',[]);
 function mostraBib(){$('bib').replaceChildren(...bib.map(h=>{const el=document.createElement('div'),t=document.createElement('p'),b=document.createElement('button');t.textContent=h.n+': '+h.d;b.textContent='Pôr nesta ficha';
 b.onclick=()=>{let i=0;while(data['habs'+i])i++;if(i>=3){b.textContent='Ficha cheia (máx. 3)';return}data['habs'+i]=h.n+': '+h.d;save();listas.forEach(f=>f());b.textContent='Adicionada!'};el.append(t,b);return el}))}
 $('bs').onclick=()=>{const n=$('bn').value.trim();if(!n)return;bib.push({n,d:$('bdesc').value});grava('biblioteca',bib);$('bn').value=$('bdesc').value='';mostraBib()};mostraBib();
@@ -264,7 +276,7 @@ die.textContent=total;last=Math.max(0,total);lock(false);$('msg').textContent=`$
 
 // atualização em tempo real
 nuvem.atualiza=k=>{if(k.startsWith('ficha')){if(!mesa.lista.includes(k)&&(nuvem.mestre||nuvem.donos[k]===nuvem.eu))mesa.lista.push(k);if(k===mesa.ativa&&!document.activeElement.matches('input,textarea'))trocar(k);else menus()}
-else if(k==='biblioteca'){bib.splice(0,bib.length,...ler(k,[]));mostraBib()}else mundo()};
+else if(k==='biblioteca'||k==='bibpub'){if(k===(nuvem.mestre?'biblioteca':'bibpub')){const n=[...ler(k,[])];bib.splice(0,bib.length,...n);nuvem.bib()}}else if(k==='vitrine')nuvem.vitrine();else mundo()};
 const DS=[4,6,8,10,12,20,100],opc=(sel,v)=>{sel.replaceChildren(...DS.map(n=>new Option('d'+n,n)));sel.value=v};opc($('pd'),20);opc($('pdano'),6);
 function lutadores(){const a=$('alvo').value,m=$('mon').value;$('alvo').replaceChildren(...mesa.lista.filter(k=>nuvem.donos[k]!==nuvem.eu).map(k=>new Option(nomeDe(k),k)));$('mon').replaceChildren(new Option('Mestre',''),...mesa.lista.filter(k=>abrir(k).monstro).map(k=>new Option(nomeDe(k),k)));if(a)$('alvo').value=a;if(m)$('mon').value=m}
 $('alvo').onfocus=$('mon').onfocus=lutadores;lutadores();
@@ -275,8 +287,8 @@ function dano(k,n){const o=abrir(k);o.hpc=String(Math.max(0,+(o.hpc??o.hpx??60)-
 nuvem.duelo=async()=>{const[x]=await ok(db.from('duelos').select().eq('sala',nuvem.sala).order('id',{ascending:false}).limit(1));if(!x)return;
 if(nuvem.mestre&&!x.feito&&x.rj!=null&&x.rm!=null){const j=x.rj+x.bj,m=x.rm+x.bm,quem=nomeDe(x.ficha),outro=x.monstro?nomeDe(x.monstro):'Mestre';let t=`${quem} ${j} x ${m} ${outro}. `;
 const feito=await ok(db.from('duelos').update({feito:true}).eq('id',x.id).eq('feito',false).select());if(!feito.length)return;const n=d(x.dano);
-if(x.vale&&m>j){dano(x.ficha,n);t+=`${quem} levou ${n} de dano!`}else if(x.vale&&j>m&&x.monstro){dano(x.monstro,n);t+=`${outro} levou ${n} de dano!`}else t+=j>m?`${quem} venceu!`:m>j?`${outro} venceu!`:'Empate!';
-await ok(db.from('duelos').update({texto:t}).eq('id',x.id));return nuvem.duelo()}
+if(x.vale&&m>j){dano(x.ficha,n);t+=`${outro} atacou ${quem}, causando ${n} de dano!`}else if(x.vale&&j>m&&x.monstro){dano(x.monstro,n);t+=`${quem} atacou ${outro}, causando ${n} de dano!`}else t+=j>m?`${quem} venceu!`:m>j?`${outro} venceu!`:'Empate!';
+await ok(db.from('duelos').update({texto:t}).eq('id',x.id));await diz(t,'log');return nuvem.duelo()}
 const marca=[x.id,x.rj,x.rm,x.texto].join();if(marca===abertoEm||(x.texto&&vistos===x.id))return;
 if(x.texto&&!$('arena')){try{if(+localStorage.duelo===x.id)return}catch(e){}}abertoEm=marca;
 const tela=$('arena')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'arena'}));
@@ -287,8 +299,50 @@ else if(meu!=null)itens.push(el('p',{textContent:`Total ${meu+(nuvem.mestre?x.bm
 else{const bonus=el('input',{type:'number',value:0}),sel=el('select',{ariaLabel:'Seu dado'});opc(sel,20);const l=el('label',{textContent:'Bônus '});l.append(bonus);
 const vai=el('button',{textContent:'Rolar!',onclick:async()=>{vai.disabled=true;let k=0;const faces=nuvem.mestre?+sel.value:x.dj;
 (function gira(){die.textContent=d(faces);beep(200+k*30,.04);die.animate([{transform:'rotate(-30deg) scale(1.2)'},{transform:'none'}],80);if(k++<14)return setTimeout(gira,45+k*7);
-(async()=>{const b=Math.trunc(+bonus.value)||0;if(nuvem.mestre)await ok(db.from('duelos').update({dm:faces,bm:b,rm:d(faces)}).eq('id',x.id));else await ok(db.rpc('rolar_duelo',{d:x.id,bonus:b}));nuvem.duelo()})()})()}});
+(async()=>{const b=Math.trunc(+bonus.value)||0;if(nuvem.mestre)await ok(db.from('duelos').update({dm:faces,bm:b+(x.vm||0),rm:d(faces)}).eq('id',x.id));else await ok(db.rpc('rolar_duelo',{d:x.id,bonus:b}));nuvem.duelo()})()})()}});
 if(nuvem.mestre)itens.push(sel);itens.push(l,vai)}
 tela.replaceChildren(...itens)};
+// ===== extras =====
+const eu=()=>nuvem.mestre?'Mestre':nomeDe(mesa.ativa),E=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e};
+const diz=async(texto,tipo='chat')=>{const{error}=await db.from('msgs').insert({sala:nuvem.sala,nome:eu(),texto:texto.slice(0,300),tipo});if(error)numero('Erro no chat','#ff6b5e');else conversa()};
+// chat e histórico
+let aba='chat';const caixa=$('linhas'),emo=i=>E('span',{className:'emo',style:`background-position:${i%5*25}% ${(i/5|0)*25}%`});
+async function conversa(){const{data:l}=await db.from('msgs').select().eq('sala',nuvem.sala).eq('tipo',aba).order('id',{ascending:false}).limit(40);
+caixa.replaceChildren(...(l||[]).reverse().map(m=>{const e=/^:e(\d+):$/.exec(m.texto);return E('p',{},aba==='chat'?E('b',{textContent:m.nome+': '}):'',e&&+e[1]<25?emo(+e[1]):m.texto)}));caixa.scrollTop=1e9}
+$('chatfab').onclick=()=>{$('chat').hidden=!$('chat').hidden;$('chatfab').classList.remove('novo');if(!$('chat').hidden)conversa()};
+for(const t of['chat','log'])$('a_'+t).onclick=()=>{aba=t;$('envio').hidden=t!=='chat';conversa()};
+const manda=()=>{const t=$('txt').value.trim();if(t){$('txt').value='';diz(t)}};$('manda').onclick=manda;$('txt').onkeydown=e=>{if(e.key==='Enter')manda()};
+$('emob').onclick=()=>$('emos').hidden=!$('emos').hidden;
+$('emos').append(...Array.from({length:25},(_,i)=>{const b=E('button',{ariaLabel:'Emote '+(i+1),onclick(){$('emos').hidden=true;diz(`:e${i}:`)}},emo(i));return b}));
+nuvem.msg=()=>{if($('chat').hidden)$('chatfab').classList.add('novo');else conversa()};
+// bestiário do personagem (fica dentro da ficha: só o dono e o mestre veem)
+let edit=-1;const CB=['n','d','v','a','o'];
+function besta(){const l=data.besta||[];$('blista').replaceChildren(...l.map((c,i)=>E('div',{className:'carta'},E('b',{textContent:c.n}),E('p',{textContent:[c.d,c.v&&'Vida: '+c.v,c.a&&'Ataque: '+c.a,c.o&&'Nota: '+c.o].filter(Boolean).join('\n')}),
+E('button',{textContent:'Editar',onclick(){edit=i;CB.forEach(k=>$('b_'+k).value=c[k]||'');$('bsalva').textContent='Salvar mudanças';$('b_n').focus()}}))))}
+const limpa=()=>{edit=-1;CB.forEach(k=>$('b_'+k).value='');$('bsalva').textContent='Adicionar criatura'};
+$('bsalva').onclick=()=>{const c=Object.fromEntries(CB.map(k=>[k,$('b_'+k).value.trim()]));if(!c.n||!c.d)return numero('Nome e descrição!','#ffc83d');const l=[...(data.besta||[])];if(edit<0)l.push(c);else l[edit]=c;data.besta=l;save();limpa();besta()};
+// biblioteca com habilidades públicas e privadas
+const publica=()=>{if(nuvem.mestre)grava('bibpub',bib.filter(h=>h.pub))};
+mostraBib=()=>{$('bib').replaceChildren(...bib.map((h,i)=>{const el=E('div',{className:'carta'},E('b',{textContent:h.n}),E('p',{textContent:h.d}));
+el.append(E('button',{textContent:'Pôr nesta ficha',onclick(){const max=nuvem.mestre?3:1;let j=0;while(j<max&&data['habs'+j])j++;if(j>=max)return numero(nuvem.mestre?'Ficha cheia':'Só o mestre libera mais','#ffc83d');data['habs'+j]=h.n+': '+h.d;save();listas.forEach(f=>f());besta()}}));
+if(nuvem.mestre)el.append(E('button',{textContent:h.pub?'🌍 Pública':'🔒 Privada',onclick(){h.pub=!h.pub;grava('biblioteca',bib);publica();mostraBib()}}));return el}))};
+$('bs').onclick=()=>{const n=$('bn').value.trim(),dd=$('bdesc').value.trim();if(!n||!dd)return numero('Nome e descrição!','#ffc83d');bib.push({n,d:dd,pub:false});grava('biblioteca',bib);$('bn').value=$('bdesc').value='';mostraBib()};
+$('habs').addEventListener('change',e=>{const[n,...r]=e.target.value.split(':'),dd=r.join(':').trim();if(!nuvem.mestre||!n.trim())return;if(!dd)return numero('Use Nome: descrição','#ffc83d');if(!bib.some(h=>h.n===n.trim())){bib.push({n:n.trim(),d:dd,pub:false});grava('biblioteca',bib);mostraBib()}});
+$('usar').onclick=()=>{const h=[0,1,2].map(i=>data['habs'+i]).filter(Boolean);if(!h.length)return numero('Sem habilidade','#ffc83d');$('usos').replaceChildren(...h.map(t=>E('button',{textContent:'✨ '+t.split(':')[0],onclick(){diz(`${nomeDe(mesa.ativa)} usou ${t.split(':')[0]}`,'log');boom();$('usos').replaceChildren()}})))};
+function boom(){numero('✨','#ffc83d');beep(880,.2);setTimeout(()=>beep(1320,.3),100)}
+// vitrine de monstros: a vida só aparece quando morre
+function vitrine(){$('vitrine').replaceChildren(...ler('vitrine',[]).map(m=>E('div',{className:'carta '+m.e},E('b',{textContent:'👹 '+m.n}),E('p',{textContent:m.e==='morto'?`💀 Morto · tinha ${m.v} de vida`:{bem:'Parece bem',ferido:'Está ferido',morrendo:'🩸 Está morrendo'}[m.e]}))))}
+function publicaVitrine(){if(!nuvem.mestre)return;grava('vitrine',mesa.lista.map(abrir).filter(f=>f.monstro&&f.visivel).map(f=>{const max=+(f.hpx??60)||1,hp=+(f.hpc??max),m={n:f.nome||'Monstro',e:hp<=0?'morto':hp/max<=.25?'morrendo':hp<max?'ferido':'bem'};if(hp<=0)m.v=max;return m}));vitrine()}
+nuvem.extra=()=>{const painel=nuvem.painel,ver=E('button'),qtd=E('input',{type:'number',placeholder:'Qtd',ariaLabel:'Quantidade',style:'width:5rem'}),mot=E('input',{placeholder:'Motivo (ex.: Cura)',ariaLabel:'Motivo',style:'width:11rem'});
+const efeito=s=>{const n=Math.abs(Math.trunc(+qtd.value));if(!n)return;const f=data,max=+(f.hpx??60);f.hpc=String(Math.max(0,Math.min(max,+(f.hpc??max)+s*n)));save();trocar(mesa.ativa);diz(`${nomeDe(mesa.ativa)} ${s>0?'foi curado em':'sofreu'} ${n} de ${s>0?'vida':'dano'}${mot.value?' ('+mot.value+')':''}`,'log');numero((s>0?'+':'-')+n,s>0?'#69d678':'#ff6b5e');qtd.value=''};
+ver.onclick=()=>{data.visivel=!data.visivel;save();nuvem.painel()};
+$('cartas').after(E('div',{className:'row'},ver),E('div',{className:'row'},qtd,mot,E('button',{textContent:'💚 Curar',onclick:()=>efeito(1)}),E('button',{textContent:'💥 Dano',onclick:()=>efeito(-1)})));
+nuvem.painel=()=>{painel();ver.hidden=!data.monstro;ver.textContent=data.visivel?'👁 Jogadores veem este monstro':'🙈 Monstro escondido';publicaVitrine()};publica();nuvem.painel()};
+// desafio com atributo: 19 ou 20 dá +12
+const vant=(k,a)=>k&&+abrir(k)[a]>=19&&+abrir(k)[a]<=20?12:0;
+$('pedirb').onclick=async()=>{const f=$('alvo').value,m=$('mon').value,a=$('patr').value;if(!f)return numero('Sem jogadores','#ffc83d');await ok(db.from('duelos').insert({sala:nuvem.sala,jogador:nuvem.donos[f],ficha:f,monstro:m,dj:+$('pd').value,dano:+$('pdano').value,vale:$('pvale').getAttribute('aria-pressed')==='true',vj:vant(f,a),vm:vant(m,a)}));if(vant(f,a))numero('+12 jogador','#ffc83d');nuvem.duelo()};
+const troca=trocar;trocar=k=>{troca(k);limpa();besta();$('usos').replaceChildren();nuvem.painel?.()};
+nuvem.vitrine=vitrine;nuvem.bib=()=>{publica();mostraBib()};mostraBib();besta();vitrine();
+
 }
 </script></body></html>
