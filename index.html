@@ -84,6 +84,8 @@ body.anda{animation:fundo 24s linear infinite}@keyframes fundo{to{background-pos
 #combate{position:fixed;inset:0;z-index:19;overflow:auto;background:var(--bg);text-align:center;padding:calc(1rem + env(safe-area-inset-top,0px)) .6rem calc(2rem + env(safe-area-inset-bottom,0px))}
 .times{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;max-width:30rem;margin:auto}.lut{border:2px solid transparent;border-radius:.6rem;overflow:hidden;margin-bottom:.3rem}.lut.vez{border-color:var(--gold);background:#0004}.lut b,.lut small{display:block;position:relative;z-index:3}.lut .spr{margin:-90px -30px -60px}
 #volta{position:fixed;z-index:6;right:1rem;top:calc(.5rem + env(safe-area-inset-top,0px))}
+#roll{background:#171d1d!important;border:3px solid var(--gold)!important;border-image:none!important;border-radius:1rem 1rem 0 0;padding:1rem 1rem calc(6rem + env(safe-area-inset-bottom,0px))!important}
+body:has(#roll:not([hidden])) #chatfab{display:none}
 </style></head><body><div id="porta"><h1>Mesa de RPG</h1><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
@@ -409,7 +411,7 @@ if(meu!=null){titulo.textContent='Dado lançado! Esperando o outro lado…';if(n
 const ataco=atk===meuLado;titulo.textContent=ataco?'Sua vez de atacar!':`${quemE(x,atk)} vai atacar! Como reage?`;
 const ficha=nuvem.mestre?null:abrir(x.ficha),sel=E('select',{ariaLabel:'Ação'},...(ataco?['atacar','habilidade','item']:['defender','desviar','contra','habilidade','item']).map(a=>new Option(ACOES[a],a)));
 const meus=nuvem.mestre?(x.monstro?abrir(x.monstro):{}):ficha,hs=E('select',{ariaLabel:'Qual',hidden:true});
-sel.onchange=()=>{const it=sel.value==='item';hs.hidden=!it&&sel.value!=='habilidade';hs.replaceChildren(...[0,1,2].filter(i=>it?meus['itens'+i]&&meus['cura'+i]:meus['habs'+i]&&meus['tipo'+i]&&meus['tipo'+i]!=='passiva').map(i=>new Option(it?meus['itens'+i]:meus['habs'+i].split(':')[0],i)))};
+sel.onchange=()=>{const it=sel.value==='item';hs.hidden=!it&&sel.value!=='habilidade';hs.replaceChildren(...[0,1,2].filter(i=>it?meus['itens'+i]&&meus['cura'+i]:meus['habs'+i]&&meus['tipo'+i]&&!meus['tipo'+i].startsWith('p')).map(i=>new Option(it?meus['itens'+i]:meus['habs'+i].split(':')[0],i)))};
 const bonus=E('input',{type:'number',value:0}),dado=E('select',{ariaLabel:'Seu dado'});opc(dado,20);
 const vai=E('button',{textContent:'🎲 Rolar!',async onclick(){const acao=sel.value;if(!hs.hidden&&!hs.options.length)return numero('Você não tem isso','#ffc83d');vai.disabled=true;let i=0;const faces=nuvem.mestre?+dado.value:x.dj;
 (function gira(){die.textContent=d(faces);beep(200+i*30,.04);die.animate([{transform:'rotate(-30deg) scale(1.2)'},{transform:'none'}],90);
@@ -432,23 +434,23 @@ el.append(E('button',{textContent:'Pôr nesta ficha',onclick(){if(!(h.c>0))retur
 if(nuvem.mestre)el.append(E('button',{textContent:'Definir custo',onclick(){const c=Math.trunc(+bc.value);if(!(c>0))return numero('Digite o custo no campo acima','#ffc83d');h.c=c;grava('biblioteca',bib);publica();mostraBib()}}),E('button',{textContent:h.pub?'🌍 Pública':'🔒 Privada',onclick(){h.pub=!h.pub;grava('biblioteca',bib);publica();mostraBib()}}));return el}))};mostraBib();
 $('usar').hidden=true;
 // ===== regras 4 =====
-const TIPOS={dano:'💥 Dano',cura:'💚 Cura',buff:'💪 Buff de ataque',passiva:'🌀 Passiva'};
-const resumo=(t,v,tu,c)=>t==='passiva'?`Passiva · +${v||0} nas rolagens · sem mana`:`${TIPOS[t]||'Sem tipo'} ${v||0}${t==='buff'?` por ${tu||1} turnos`:''} · ${c||0} mana`;
+const TIPOS={dano:'💥 Dano',cura:'💚 Cura',buff:'💪 Buff de ataque',passiva:'🌀 Passiva (bônus)',escudo:'🛡️ Reforço de defesa',pdano:'🔥 Passiva de dano',pcura:'🌿 Passiva de cura'};
+const resumo=(t,v,tu,c)=>t?.startsWith('p')?`${TIPOS[t]} · ${t==='passiva'?'+'+v+' nas rolagens':t==='pdano'?v+' de dano extra ao acertar':'cura '+v+' no início do turno'} · sem mana`:`${TIPOS[t]||'Sem tipo'} ${v||0}${t==='buff'||t==='escudo'?` por ${tu||1} turnos`:''} · ${c||0} mana`;
 const nrm=(ph,v)=>E('input',{type:ph.startsWith('Valor')?'text':'number',min:0,value:v??'',placeholder:ph,ariaLabel:ph});
 const seletor=t=>{const s=E('select',{ariaLabel:'Tipo'},...Object.entries(TIPOS).map(([v,n])=>new Option(n,v)));s.value=t||'dano';return s};
 const usar=async(i,item)=>{try{clearTimeout(nuvem.espera[mesa.ativa]);const n=await ok(db.rpc('usar',{s:nuvem.sala,k:mesa.ativa,h:i,item}));await diz(`${nomeDe(mesa.ativa)} usou ${n}`,'log');boom('#69d678')}catch(e){numero(e.message,'#ff6b5e')}};
 habs=()=>{cartoes.replaceChildren(...[0,1,2].map(i=>{const[n,...r]=(data['habs'+i]||'').split(':'),dd=r.join(':').trim(),t=data['tipo'+i];
-if(!nuvem.mestre)return n?E('div',{className:'carta'},E('b',{textContent:n}),E('p',{textContent:dd+'\n'+resumo(t,data['val'+i],data['turn'+i],data['custo'+i])}),t&&t!=='passiva'?E('button',{textContent:'Usar',onclick:()=>usar(i,false)}):''):'';
+if(!nuvem.mestre)return n?E('div',{className:'carta'},E('b',{textContent:n}),E('p',{textContent:dd+'\n'+resumo(t,data['val'+i],data['turn'+i],data['custo'+i])}),t&&!t.startsWith('p')?E('button',{textContent:'Usar',onclick:()=>usar(i,false)}):''):'';
 const a=E('input',{value:n,placeholder:'Nome'}),b=E('textarea',{value:dd,placeholder:'Descrição'}),s=seletor(t),v=nrm('Valor (cura, dano ou bônus)',data['val'+i]),tu=nrm('Turnos do buff',data['turn'+i]),c=nrm('Custo de mana',data['custo'+i]);
-const ajusta=()=>{tu.hidden=s.value!=='buff';c.hidden=s.value==='passiva'};s.onchange=ajusta;ajusta();
-return E('div',{className:'carta list'},a,b,s,v,tu,c,E('button',{textContent:'Salvar habilidade '+(i+1),onclick(){const nm=a.value.trim().replace(/:/g,''),p=s.value==='passiva';
+const ajusta=()=>{tu.hidden=s.value!=='buff'&&s.value!=='escudo';c.hidden=s.value.startsWith('p')};s.onchange=ajusta;ajusta();
+return E('div',{className:'carta list'},a,b,s,v,tu,c,E('button',{textContent:'Salvar habilidade '+(i+1),onclick(){const nm=a.value.trim().replace(/:/g,''),p=s.value.startsWith('p');
 if(nm&&(!b.value.trim()||!vale(v.value,s.value)||(s.value==='buff'&&!(+tu.value>0))))return numero('Preencha tudo','#ffc83d');
 const o={n:nm,d:b.value.trim(),t:s.value,v:v.value.trim(),tu:+tu.value||0,c:p?0:+c.value};
 Object.assign(data,{['habs'+i]:nm?nm+': '+o.d:'',['tipo'+i]:nm?o.t:'',['val'+i]:o.v,['turn'+i]:o.tu,['custo'+i]:o.c});save();
 if(nm){const j=bib.findIndex(h=>h.n===nm);if(j<0)bib.push({...o,pub:false});else Object.assign(bib[j],o);grava('biblioteca',bib);publica();mostraBib()}numero('Salvo ✓','#69d678')}}))}))};
 // biblioteca com tipo
 const bt=seletor(),bv=nrm('Valor (cura, dano ou bônus)'),bu=nrm('Turnos do buff');$('bdesc').after(bt,bv,bu);
-$('bs').onclick=()=>{const n=$('bn').value.trim().replace(/:/g,''),dd=$('bdesc').value.trim(),p=bt.value==='passiva';if(!n||!dd||!vale(bv.value,bt.value)||(bt.value==='buff'&&!(+bu.value>0)))return numero('Preencha tudo','#ffc83d');
+$('bs').onclick=()=>{const n=$('bn').value.trim().replace(/:/g,''),dd=$('bdesc').value.trim(),p=bt.value.startsWith('p');if(!n||!dd||!vale(bv.value,bt.value)||(bt.value==='buff'&&!(+bu.value>0)))return numero('Preencha tudo','#ffc83d');
 const o={n,d:dd,t:bt.value,v:bv.value.trim(),tu:+bu.value||0,c:p?0:+bc.value},j=bib.findIndex(h=>h.n===n);if(j<0)bib.push({...o,pub:false});else Object.assign(bib[j],o);grava('biblioteca',bib);publica();$('bn').value=$('bdesc').value=bv.value=bu.value=bc.value='';mostraBib()};
 mostraBib=()=>{$('bib').replaceChildren(...bib.map(h=>{const el=E('div',{className:'carta'},E('b',{textContent:h.n}),E('p',{textContent:h.d+'\n'+resumo(h.t,h.v,h.tu,h.c)}));
 el.append(E('button',{textContent:'Pôr nesta ficha',async onclick(){if(!h.t)return numero('O mestre precisa editar o tipo','#ffc83d');if(!nuvem.mestre){try{await ok(db.rpc('escolher',{s:nuvem.sala,k:mesa.ativa,n:h.n}));numero('Aprendida!','#69d678')}catch(e){numero(e.message,'#ff6b5e')}return}
@@ -492,7 +494,7 @@ const toca5=tiles.Sorte.onclick;tiles.Sorte.onclick=e=>{if(!data.pool.length&&va
 // rolagens fora de batalha chegam ao mestre
 if(!nuvem.mestre){let ant='';new MutationObserver(()=>{const t=$('msg').textContent;if(t!==ant&&t.includes('=')){ant=t;diz(`${nomeDe(mesa.ativa)} rolou ${t}`,'log')}}).observe($('msg'),{childList:true,characterData:true,subtree:true})}
 // ===== itens e propostas =====
-function vale(x,t){return t==='buff'||t==='passiva'?/^[1-9]\d*$/.test(x):/^([1-9]\d*|\d{0,2}d[1-9]\d*([+-]\d+)?)$/i.test(x.trim())}
+function vale(x,t){return t==='buff'||t==='passiva'||t==='escudo'?/^[1-9]\d*$/.test(x):/^([1-9]\d*|\d{0,2}d[1-9]\d*([+-]\d+)?)$/i.test(x.trim())}
 Object.assign(P,{pocao:'M10 3h4v5l5 7v4l-2 2H7l-2-2v-4l5-7zM7 14h10',espada:'M20 4v4l-9 9-4-4 9-9zM5 13l6 6M4 20l4-4',escudo:'M12 3l8 3v7l-8 8-8-8V6z',anel:'M8 9h8l3 4v4l-3 4H8l-3-4v-4zM10 9L8 5l4-2 4 2-2 4',chave:'M4 8h6v8H4zM10 12h11v5M17 12v4',pergaminho:'M6 4h14v13l-3 3H4v-4h2zM9 8h8M9 12h8',gema:'M7 4h10l4 6-9 11-9-11zM3 10h18',comida:'M5 11q7-10 14 0zM5 14h14l-3 6H8z'});
 const ICS=['pocao','espada','escudo','anel','chave','pergaminho','gema','comida'],RAR={comum:'#d8d8d8',incomum:'#69d678',raro:'#4aa8ff',epico:'#b47cff',lendario:'#f0a030'},NOME={comum:'Comum',incomum:'Incomum',raro:'Raro',epico:'Épico',lendario:'Lendário'};
 const cores=()=>({...RAR,...ler('raridades',{})}),cat=()=>ler('itcat',[]);
@@ -570,10 +572,10 @@ const f=(nuvem.mestre||o.dono===nuvem.eu)?abrir(o.k):null;
 return E('div',{className:'lut'+(i===s.vez?' vez':'')},b.el,E('b',{textContent:o.n}),E('small',{textContent:(f?.hpx?`❤️ ${f.hpc??f.hpx}/${f.hpx}`:o.st)+(o.postura?' · '+o.postura:'')}))};
 const corpo=E('div');tela.replaceChildren(E('h2',{textContent:`Vez de ${p.n}${s.restam>1?' (2 ações)':''}`}),E('div',{className:'times'},E('div',{},...ps.map((o,i)=>o.l==='a'?carta(o,i):'')),E('div',{},...ps.map((o,i)=>o.l==='b'?carta(o,i):''))),E('p',{textContent:s.ult||''}),corpo);
 if(pend){corpo.append(E('p',{textContent:`${p.n} escolheu: ${pend.acao}`+(pend.alvos.length?' em '+pend.alvos.map(i=>ps[i].n).join(', '):'')}),nuvem.mestre?E('div',{className:'row'},E('button',{textContent:'🎭 Revelar!',onclick:async()=>{await chama('revelar',{c:x.id});boom('#ffffff')}}),E('button',{textContent:'Refazer escolha',onclick:()=>chama('refazer',{c:x.id})})):E('p',{textContent:'Esperando o mestre revelar…'}))}
-else if(minha){const f=abrir(p.k),habv=[0,1,2].filter(i=>f['habs'+i]&&f['tipo'+i]&&f['tipo'+i]!=='passiva');
+else if(minha){const f=abrir(p.k),habv=[0,1,2].filter(i=>f['habs'+i]&&f['tipo'+i]&&!f['tipo'+i].startsWith('p'));
 const ac=E('select',{ariaLabel:'Ação'},...[['atacar','⚔️ Atacar'],['defender','🛡️ Defender'],['desviar','💨 Desviar'],['contra','↩️ Contra-atacar'],...(habv.length?[['habilidade','✨ Habilidade']]:[]),['pular','⏭️ Pular (2 ações depois)']].map(([v,t])=>new Option(t,v)));
 const hs=E('select',{ariaLabel:'Habilidade'},...habv.map(i=>new Option(f['habs'+i].split(':')[0],i))),al=E('div',{className:'row'});
-const alvos=()=>{const hab=ac.value==='habilidade',h=+hs.value;hs.hidden=!hab;const usa=hab||ac.value==='atacar',cura=hab&&f['tipo'+h]==='cura',max=nuvem.mestre?ps.length:hab?Math.max(1,+f['alv'+h]||1):1;
+const alvos=()=>{const hab=ac.value==='habilidade',h=+hs.value;hs.hidden=!hab;const usa=hab||ac.value==='atacar',cura=hab&&['cura','escudo'].includes(f['tipo'+h]),max=nuvem.mestre?ps.length:hab?Math.max(1,+f['alv'+h]||1):1;
 al.replaceChildren(...(usa&&!(hab&&f['tipo'+h]==='buff')?ps.map((o,i)=>o.st!=='morto'&&(o.l===p.l)===cura?E('button',{textContent:o.n,value:i,ariaPressed:'false',onclick(){const on=this.ariaPressed!=='true';if(on&&max===1)[...al.children].forEach(b=>b.ariaPressed='false');else if(on&&al.querySelectorAll('[aria-pressed=true]').length>=max)return numero('Máximo de '+max,'#ffc83d');this.ariaPressed=String(on)}}):''):[]))};
 ac.onchange=hs.onchange=alvos;alvos();
 corpo.append(E('div',{className:'row'},ac,hs),al,E('button',{textContent:'Confirmar',onclick(){const sel=[...al.querySelectorAll('[aria-pressed=true]')].map(b=>+b.value);if(al.children.length&&!sel.length)return numero('Escolha o alvo','#ffc83d');chama('declarar',{c:x.id,acao:ac.value,alvos:sel,h:ac.value==='habilidade'?+hs.value:null})}}))}
