@@ -38,8 +38,8 @@ body.jog :is(#nh,#nm,#bs,#bn,#bdesc,#wsalva,#wt,#ws,#wd,.apg,details,#pedir){dis
 #porta,#arena{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:2rem 1rem;text-align:center}
 #porta input{width:100%;margin:.3rem 0}#arena .d{font-size:5rem;margin:.5rem auto;width:9rem;height:9rem;display:grid;place-items:center;background:var(--die);color:#fff;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
 #arena input{width:5rem;text-align:center}
-</style></head><body><div id="porta"><h1>Mesa de RPG</h1><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div></div>
-<div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p>
+</style></head><body><div id="porta"><h1>Mesa de RPG</h1><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div></div>
+<div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
 <details><summary>Salvar ou apagar ficha</summary><div class="row"><button id="salvar">Salvar ficha</button><button id="apagar">Apagar ficha</button></div><textarea id="codigo" aria-label="Código da ficha" placeholder="Código de backup da ficha" style="min-height:4rem"></textarea><div class="row"><button id="carregar">Carregar código</button></div><p id="aviso" aria-live="polite"></p></details>
 <section id="vit"><div class="head"><input id="nome" placeholder="Nome do herói" aria-label="Nome"><label for="lv">Lv</label><input id="lv" type="number" value="1"><button id="tema" aria-label="Alternar modo escuro">☾</button></div>
@@ -67,9 +67,8 @@ body.jog :is(#nh,#nm,#bs,#bn,#bdesc,#wsalva,#wt,#ws,#wd,.apg,details,#pedir){dis
 <div class="row"><label>Quantos <input id="n" type="number" min="1" max="20" value="1"></label><label>Bônus <input id="m" type="number" value="0"></label></div>
 <div class="row"><button id="dmg" disabled>Usar como dano</button><button id="heal" disabled>Usar como cura</button><button id="spend" disabled>Gastar mana</button><button id="rest" disabled>Recuperar mana</button><button id="reset">Restaurar tudo</button></div></section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
-// COLE AQUI OS DADOS DO SEU PROJETO SUPABASE
-const URL_DB='https://aoqyzagkciamsegshbbe.supabase.co',CHAVE='sb_publishable_IePNVOyUjCsmi3QUzq3UQQ_wA3IGI51';
 const G=i=>document.getElementById(i),porta=G('porta');
 const firme=v=>JSON.stringify(v,(k,o)=>o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).sort()):o);
 const nuvem={store:{},donos:{},espera:{},visto:{},
@@ -87,16 +86,29 @@ async function entrar(sala){nuvem.sala=sala;const s=await ok(db.from('salas').se
 let lista=Object.keys(nuvem.store).filter(k=>k.startsWith('ficha')&&(nuvem.mestre||nuvem.donos[k]===nuvem.eu));
 if(!lista.length){const k='ficha'+nuvem.eu.slice(0,8)+Date.now();nuvem.store[k]={nome:nuvem.nome||(nuvem.mestre?'Mestre':'Herói')};lista=[k];nuvem.grava(k,nuvem.store[k])}
 nuvem.mesa={ativa:lista[0],lista};document.body.classList.toggle('jog',!nuvem.mestre);porta.remove();G('estado').textContent=(nuvem.mestre?'Mestre':'Jogador')+' · sala '+s.codigo;
+let publica=!!s.publica;const rotulo=()=>G('vis').textContent=publica?'Sala pública':'Sala privada';G('vis').hidden=!nuvem.mestre;rotulo();
+G('vis').onclick=async()=>{await ok(db.from('salas').update({publica:!publica}).eq('id',sala));publica=!publica;rotulo()};
+G('copiar').onclick=()=>{navigator.clipboard?.writeText(s.codigo);G('copiar').textContent='Código: '+s.codigo};
+G('trocarsala').onclick=()=>{try{delete localStorage.sala}catch(e){}setTimeout(()=>location.reload(),700)};
 iniciar();
 db.channel('mesa').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.new;if(r.sala===sala&&recebe(r))nuvem.atualiza(r.chave)})
 .on('postgres_changes',{event:'*',schema:'public',table:'duelos'},()=>nuvem.duelo()).subscribe();nuvem.duelo()}
-(async()=>{if(URL_DB.startsWith('COLE'))return G('perro').textContent='Falta colar a URL e a chave do Supabase no index.html.';
+(async()=>{if(typeof URL_DB==='undefined'||URL_DB.startsWith('COLE'))return G('perro').textContent='Falta colar a URL e a chave do Supabase no config.js.';
 db=supabase.createClient(URL_DB,CHAVE);const u=(await db.auth.getSession()).data.session?.user;
 G('logar').hidden=!!u;G('salas').hidden=!u;nuvem.eu=u?.id;
 const auth=async f=>{await ok(db.auth[f]({email:G('email').value,password:G('senha').value}));location.reload()};
 G('in').onclick=()=>auth('signInWithPassword');G('cad').onclick=()=>auth('signUp');G('sair').onclick=async()=>{await db.auth.signOut();location.reload()};
-const vai=async(f,a)=>{nuvem.nome=G('apelido').value.trim();const id=await ok(db.rpc(f,a));if(f==='criar_sala')nuvem.nome='Mestre';try{localStorage.sala=id}catch(e){}entrar(id)};
-G('criar').onclick=()=>vai('criar_sala',{c:G('cod').value.trim()});G('entra').onclick=()=>vai('entrar_sala',{c:G('cod').value.trim(),n:G('apelido').value});
+G('olho').onclick=()=>{const ver=G('senha').type==='password';G('senha').type=ver?'text':'password';G('olho').setAttribute('aria-pressed',ver);G('olho').textContent=ver?'🙈 Esconder senha':'👁 Mostrar senha'};
+const abre=id=>{try{localStorage.sala=id}catch(e){}entrar(id)};
+let indo=false;const vai=async(f,codigo)=>{const c=codigo.trim().toUpperCase(),n=G('apelido').value.trim();if(indo)return;
+if(c.length<3)return G('perro').textContent='Digite um código com 3 letras ou mais.';indo=true;
+const{data,error}=await db.rpc(f,f==='criar_sala'?{c}:{c,n});
+if(error){indo=false;return G('perro').textContent=error.code==='23505'?'Esse código já existe. Se a sala é sua, toque nela em Minhas salas.':error.message}
+nuvem.nome=f==='criar_sala'?'Mestre':n;abre(data)};
+G('criar').onclick=()=>vai('criar_sala',G('cod').value);G('entra').onclick=()=>vai('entrar_sala',G('cod').value);
+const botao=(t,f)=>Object.assign(document.createElement('button'),{textContent:t,onclick:f});
+if(u){const minhas=await ok(db.from('salas').select().order('codigo'));G('minhas').replaceChildren(...minhas.map(x=>botao(x.codigo+(x.mestre===u.id?' (mestre)':''),()=>abre(x.id))));
+const{data:pub}=await db.rpc('salas_publicas');G('publicas').replaceChildren(...(pub||[]).map(x=>botao(x.codigo,()=>vai('entrar_sala',x.codigo))))}
 let ult;try{ult=localStorage.sala}catch(e){}if(u&&ult){const s=await ok(db.from('salas').select().eq('id',ult));if(s.length)entrar(ult)}})();
 function iniciar(){
 
