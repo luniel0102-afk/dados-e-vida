@@ -55,7 +55,7 @@ body.jog :is(#up,#vale,#zera,#rival,#lutar){display:none!important}body.jog #hab
 .carta{background:var(--panel);border:2px solid var(--die);border-radius:.8rem;padding:.6rem;margin:.4rem 0}.carta p{white-space:pre-wrap;text-align:left}.carta.morrendo{border-color:#e45850;animation:pulsa 1s infinite}.carta.morto{opacity:.6}
 @keyframes pulsa{50%{transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){.carta.morrendo{animation:none}}
 .palco{display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:end;max-width:26rem;margin:auto;border-bottom:4px solid var(--die)}
-.spr{width:224px;height:224px;margin:-70px -26px -40px;background:url(sprites.png) 0 0/1792px 9856px;image-rendering:pixelated}
+.spr{width:224px;height:224px;margin:-70px -26px -40px;background:url(sprites.png) 0 0/1792px auto;image-rendering:pixelated}
 #arena .d{width:6rem;height:6rem;font-size:2.4rem}#arena select{margin:.2rem}
 .fim{position:fixed;left:0;right:0;top:18%;font-size:4.5rem;pointer-events:none;text-shadow:0 5px 0 #000;animation:fim .7s cubic-bezier(.2,2.5,.4,1)}.fim.vit{color:#ffc83d}.fim.der{color:#e45850}
 @keyframes fim{from{transform:scale(3) rotate(-12deg);opacity:0}}
@@ -114,14 +114,14 @@ body[data-v=menu] #menu{display:flex}body[data-v=menu] #centro>:not(#menu),body[
 .cena{position:relative;aspect-ratio:3/2;background:center/cover;overflow:hidden;--esc:.7}@media(min-width:600px){.cena{--esc:1.2}}
 .ator{position:absolute;width:0;height:0;transform:scale(var(--esc))}.ator .spr{position:absolute;left:-112px;top:-214px;margin:0!important}
 .leg{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;padding:.3rem}.mini b{display:block;font-weight:400}.mini.vez b{color:#ffd24a}.mini span{display:block;height:.55rem;border:1px solid var(--gold)}.mini i{display:block;height:100%;background:#f2bd16}
-.mini-spr{display:block;width:112px;height:112px;margin:-28px;background:url(sprites.png) 0 0/896px 4928px;image-rendering:pixelated}
+.mini-spr{display:block;width:112px;height:112px;margin:-28px;background:url(sprites.png) 0 0/896px auto;image-rendering:pixelated}
 .selo{display:inline-block;border:1px solid var(--gold);color:var(--gold);padding:0 .4rem;margin-right:.4rem;font-style:normal}
 @media(min-width:900px){.hud main{display:grid;grid-template-columns:minmax(20rem,1fr) 1.5fr minmax(19rem,1fr);grid-template-rows:auto 1fr auto;max-width:none}.hud #vit{grid-column:1}#centro{grid-column:1;grid-row:2}#rodape{grid-column:1;grid-row:3}#meio,#lado{grid-row:1/4;overflow-y:auto;min-height:0}#meio{grid-column:2}#lado{grid-column:3}.hud #chat,.hud #roll{position:static!important;width:100%;max-height:none;margin:0 0 .5rem}#linhas{height:35dvh}body.conversando #roll:not([hidden]){display:block!important}#barra{display:none}}
 body.jog #espera{display:block}#espera{display:none}
 body:not(.jog) #espera{display:none}
 /* treino removido */
 #bat>.tab-treino,#pedir~*:not(#espera),#pedir>h3:last-of-type{display:none!important}
-.mini-spr{width:80px!important;height:64px!important;margin:0 auto!important;background:url(sprites.png) 0 0/896px 4928px no-repeat!important;image-rendering:pixelated}
+.mini-spr{width:80px!important;height:64px!important;margin:0 auto!important;background:url(sprites.png) 0 0/896px auto no-repeat!important;image-rendering:pixelated}
 #spr12{flex-wrap:nowrap}#spr12 button{flex:1;min-width:0;padding:0;overflow:hidden;display:flex;justify-content:center;align-items:flex-end}
 #voltar{display:none;width:100%;margin-bottom:.4rem}body[data-v=tela] #voltar{display:block}
 @media(max-width:899px){.hud #chat:not([hidden]){display:flex!important;flex-direction:column;top:var(--vt,0px);bottom:auto;height:var(--vh,100dvh);max-height:none;z-index:30;margin:0 auto;padding:calc(.4rem + env(safe-area-inset-top,0px)) .5rem .5rem!important}
@@ -273,6 +273,9 @@ input,select,textarea{font-size:max(16px,1.15rem)!important}
   #die{width:6rem;height:6rem;font-size:2.6rem}
 }
 .arena12.inv .dados{flex-direction:row-reverse}.dado2.dano3{margin:.3rem auto}
+
+/* controles da batalha não esticam na tela larga */
+#arena .row select{max-width:22rem}
 </style></head><body><div id="porta"><h1>Mesa de RPG</h1><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div><button id="conv">Entrar como convidado</button></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
@@ -568,10 +571,10 @@ $('pedirb').onclick=async()=>{const f=$('alvo').value,m=$('mon').value,a=$('patr
 const troca=trocar;trocar=k=>{troca(k);limpa();besta();$('usos').replaceChildren();nuvem.painel?.()};
 nuvem.vitrine=vitrine;nuvem.bib=()=>{publica();mostraBib()};mostraBib();besta();vitrine();
 // ===== batalha com sprites =====
-const Q=[6,6,4,4,6,6,4,4,6,7,4,4,6,8,4,4,6,6,4,4,6,6,4,4,6,6,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,8,4,4],LADO=224;
+const Q=[6,6,4,4,6,6,4,4,6,7,4,4,6,8,4,4,6,6,4,4,6,6,4,4,6,6,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,8,4,4],LADO=224;let NS=7;
 const ACOES={atacar:'⚔️ Atacar',defender:'🛡️ Defender',desviar:'💨 Desviar',contra:'↩️ Contra-atacar',habilidade:'✨ Habilidade',item:'🎒 Item'};
 const monstro=n=>1+[...(n||'Mestre')].reduce((a,c)=>a+c.charCodeAt(0),0)%3;
-function boneco(c,flip){const e=E('div',{className:'spr'}),s=E('div',{},e);if(flip)s.style.transform='scaleX(-1)';let t;
+function boneco(c,flip){c=(+c||0)%NS;const e=E('div',{className:'spr'}),s=E('div',{},e);if(flip)s.style.transform='scaleX(-1)';let t;
 const toca=(a,loop=true)=>{clearInterval(t);const r=c*4+a;let f=0;const pinta=()=>e.style.backgroundPosition=`-${f*LADO}px -${r*LADO}px`;pinta();
 t=setInterval(()=>{if(!e.isConnected&&f>0)return clearInterval(t);if(++f>=Q[r]){if(!loop){clearInterval(t);if(a!==3)toca(0);return}f=0}pinta()},110)};toca(0);return{el:s,e,toca}}
 const pisca=(b,cor)=>b.e.animate([0,1,0,1,0].map((v,i)=>({filter:v?cor:'none',transform:`translateX(${i%2?-12:0}px)`})),500);
@@ -606,7 +609,6 @@ const ataco=atk===meuLado;titulo.textContent=ataco?'Sua vez de atacar!':`${quemE
 const ficha=nuvem.mestre?null:abrir(x.ficha),sel=E('select',{ariaLabel:'Ação'},...(ataco?['atacar','habilidade','item']:['defender','desviar','contra','habilidade','item']).map(a=>new Option(ACOES[a],a)));
 const meus=nuvem.mestre?(x.monstro?abrir(x.monstro):{}):ficha,hs=E('select',{ariaLabel:'Qual',hidden:true});
 for(const o of[...sel.options])if((o.value==='habilidade'&&![0,1,2].some(i=>meus['habs'+i]&&meus['tipo'+i]&&!meus['tipo'+i].startsWith('p')))||(o.value==='item'&&![0,1,2].some(i=>meus['itens'+i]&&meus['bat'+i])))o.remove();
-dado.value=x.dj;
 sel.onchange=()=>{const it=sel.value==='item';hs.hidden=!it&&sel.value!=='habilidade';hs.replaceChildren(...[0,1,2].filter(i=>it?meus['itens'+i]&&meus['bat'+i]:meus['habs'+i]&&meus['tipo'+i]&&!meus['tipo'+i].startsWith('p')).map(i=>new Option(it?meus['itens'+i]:meus['habs'+i].split(':')[0],i)))};
 const bonus=E('input',{type:'number',value:0}),dado=E('select',{ariaLabel:'Seu dado'});opc(dado,20);
 const vai=E('button',{textContent:'🎲 Rolar!',async onclick(){const acao=sel.value;if(!hs.hidden&&!hs.options.length)return numero('Você não tem isso','#ffc83d');vai.disabled=true;segura=true;let r;try{r=await ok(db.rpc('rolar',{d:x.id,bonus:0,acao,h:hs.value===''?null:+hs.value,faces:x.dj}))}catch(e){segura=false;numero(e.message,'#ff6b5e');vai.disabled=false;return}
@@ -795,8 +797,10 @@ return{el:E('div',{className:'arena12'+(meu==='b'?' inv':'')},E('div',{className
 const pctDe=(k,st)=>{const f=k&&(nuvem.mestre||nuvem.donos[k]===nuvem.eu)?abrir(k):null;return f?Math.max(0,Math.min(100,+(f.hpc??f.hpx??60)/+(f.hpx??60)*100)):({ferido:60,morrendo:20,morto:0}[st]??100)};
 // sprite da ficha
 const esc=E('div',{className:'row',id:'spr12'});document.querySelectorAll('.tab')[0].append(E('p',{textContent:'Aparência na batalha'}),esc);
-const escolhas=()=>esc.replaceChildren(...['Cavaleiro','Orc','Demônio','Sangue','Arcano','Patrulheiro','Paladino','Urso','Lobo','Cobra','Besouro'].map((t,i)=>{const s=E('span',{className:'mini-spr'});s.style.setProperty('background-position',`-16px -${i*4*112+48}px`,'important');return E('button',{ariaLabel:t,ariaPressed:String(spriteDe(mesa.ativa)===i),onclick(){data.sprite=i;save();escolhas()}},s)}));
+const escolhas=()=>esc.replaceChildren(...['Cavaleiro','Orc','Demônio','Sangue','Arcano','Patrulheiro','Paladino','Urso','Lobo','Cobra','Besouro'].slice(0,NS).map((t,i)=>{const s=E('span',{className:'mini-spr'});s.style.setProperty('background-position',`-16px -${i*4*112+48}px`,'important');return E('button',{ariaLabel:t,ariaPressed:String(spriteDe(mesa.ativa)%NS===i),onclick(){data.sprite=i;save();escolhas()}},s)}));
 const t12=trocar;trocar=k=>{t12(k);escolhas()};escolhas();
+// quantos personagens a folha de sprites tem (4 linhas de 56px cada)
+{const im=new Image();im.onload=()=>{NS=Math.max(1,Math.floor(im.naturalHeight/224));escolhas()};im.src='sprites.png'}
 nuvem.hud=()=>{
 const main=document.querySelector('main'),navs=[...document.querySelectorAll('nav button')],telas12=[...document.querySelectorAll('.tab')];telas12[4].id='bat';
 Object.assign(P,{n_ficha:'M6 3h13v4h-2v11l-3 3H4v-4h3V3zM10 8h5M10 12h5',n_batalha:'M4 4l12 12M20 4L8 16M5 15l4 4M19 15l-4 4M4 20l3-3M20 20l-3-3',n_dados:'M12 2l9 5v10l-9 5-9-5V7zM12 7l5 9H7z',n_chat:'M3 4h18v12H11l-6 5v-5H3zM8 10h1M12 10h1M16 10h1',n_engr:'M10 3h4v3l3-1 2 3-2 2v4l2 2-2 3-3-1v3h-4v-3l-3 1-2-3 2-2v-4L5 8l2-3 3 1zM10 10h4v4h-4z'});
