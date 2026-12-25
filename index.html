@@ -323,14 +323,18 @@ const nuvem={store:{},donos:{},espera:{},visto:{},
 ler(k,v){return nuvem.store[k]??(nuvem.store[k]=v)},
 grava(k,v){if(k==='mesa')return;nuvem.store[k]=v;if(!nuvem.mestre&&!k.startsWith('ficha'))return;clearTimeout(nuvem.espera[k]);
 nuvem.espera[k]=setTimeout(async()=>{delete nuvem.espera[k];if(firme(v)===nuvem.visto[k])return;const antes=nuvem.visto[k]&&!Array.isArray(v)?JSON.parse(nuvem.visto[k]):null;nuvem.visto[k]=firme(v);
-if(antes){const p=Object.fromEntries(Object.entries(v).filter(([c,y])=>firme(y)!==firme(antes[c])));const{error}=await db.rpc('mesclar',{s:nuvem.sala,k,p});if(error){nuvem.visto[k]=firme(antes);G('estado').textContent='Não salvou: '+error.message}else G('estado').textContent='Salvo ✓';return}
+if(antes){const p=Object.fromEntries(Object.entries(v).filter(([c,y])=>firme(y)!==firme(antes[c])));const{error}=await db.rpc('mesclar',{s:nuvem.sala,k,p});if(error){nuvem.visto[k]=firme(antes);G('estado').textContent='Não salvou: '+error.message;setTimeout(()=>nuvem.grava(k,v),5000)}else G('estado').textContent='Salvo ✓';return}
 nuvem.painel?.();const{error}=await db.from('docs').upsert({sala:nuvem.sala,chave:k,dono:nuvem.donos[k]||(nuvem.donos[k]=nuvem.eu),valor:v},{onConflict:'sala,chave'});if(error){delete nuvem.visto[k];G('estado').textContent='Não salvou: '+error.message}else G('estado').textContent='Salvo ✓'},500)},
 async apaga(k){clearTimeout(nuvem.espera[k]);delete nuvem.store[k];await db.from('docs').delete().match({sala:nuvem.sala,chave:k})}};
 let db;
 async function ok(q){const{data,error}=await q;if(error){G('perro').textContent=error.message;throw error}return data}
-function recebe(r){nuvem.donos[r.chave]=r.dono;const s=firme(r.valor);if(nuvem.espera[r.chave]||s===nuvem.visto[r.chave])return false;nuvem.visto[r.chave]=s;
+function recebe(r){nuvem.donos[r.chave]=r.dono;const s=firme(r.valor);if(s===nuvem.visto[r.chave])return false;
+if(nuvem.espera[r.chave]){const meu=nuvem.store[r.chave],base=nuvem.visto[r.chave]&&JSON.parse(nuvem.visto[r.chave]);if(!meu||!base||Array.isArray(meu))return false;
+const local=Object.entries(meu).filter(([c,v])=>firme(v)!==firme(base[c]));Object.keys(meu).forEach(c=>delete meu[c]);Object.assign(meu,r.valor,Object.fromEntries(local));nuvem.visto[r.chave]=s;return true}nuvem.visto[r.chave]=s;
 const a=nuvem.store[r.chave];if(a&&!Array.isArray(a)){Object.keys(a).forEach(k=>delete a[k]);Object.assign(a,r.valor)}else if(a)a.splice(0,a.length,...r.valor);else nuvem.store[r.chave]=r.valor;return true}
-async function entrar(sala){nuvem.sala=sala;const s=await ok(db.from('salas').select().eq('id',sala).single());nuvem.mestre=s.mestre===nuvem.eu;
+async function entrar(sala){if(nuvem.entrando)return;nuvem.entrando=true;porta.style.pointerEvents='none';G('perro').textContent='Entrando na sala…';
+try{await montar(sala)}catch(e){if(document.body.contains(porta)){nuvem.entrando=false;porta.style.pointerEvents='';G('perro').textContent='Não consegui entrar: '+(e.message||e)}throw e}}
+async function montar(sala){nuvem.sala=sala;const s=await ok(db.from('salas').select().eq('id',sala).single());nuvem.mestre=s.mestre===nuvem.eu;
 (await ok(db.from('docs').select().eq('sala',sala))).forEach(recebe);
 let lista=Object.keys(nuvem.store).filter(k=>k.startsWith('ficha')&&(nuvem.mestre||nuvem.donos[k]===nuvem.eu));
 if(!lista.length){const k='ficha'+nuvem.eu.slice(0,8)+Date.now();nuvem.store[k]={nome:nuvem.nome||(nuvem.mestre?'Mestre':'Herói')};lista=[k];nuvem.grava(k,nuvem.store[k])}
@@ -343,8 +347,7 @@ G('trocarsala').onclick=()=>{try{delete localStorage.sala}catch(e){}setTimeout((
 iniciar();
 if(nuvem.mestre){await painelMestre(s);nuvem.extra()}
 nuvem.hud();
-db.channel('mesa').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.new;if(r.sala===sala&&recebe(r))nuvem.atualiza(r.chave)})
-.on('postgres_changes',{event:'*',schema:'public',table:'duelos'},()=>nuvem.duelo()).on('postgres_changes',{event:'INSERT',schema:'public',table:'msgs'},p=>{if(p.new.sala===sala)nuvem.msg?.()}).subscribe();nuvem.duelo()}
+nuvem.duelo()}
 (async()=>{if(typeof URL_DB==='undefined'||URL_DB.startsWith('COLE'))return G('perro').textContent='Falta colar a URL e a chave do Supabase no config.js.';
 db=supabase.createClient(URL_DB,CHAVE);const u=(await db.auth.getSession()).data.session?.user;
 G('logar').hidden=!!u;G('salas').hidden=!u;nuvem.eu=u?.id;
@@ -805,7 +808,7 @@ else corpo.append(E('p',{textContent:'Esperando '+p.n+'…'}));
  tela.append(E('div',{className:'row'},E('button',{textContent:'Minimizar',onclick(){fechado=x.id;tela.remove();volta.hidden=false}}),nuvem.mestre?E('button',{textContent:'Encerrar combate',onclick:()=>chama('encerrar',{c:x.id})}):''))}
 const habs8=habs;habs=()=>{habs8();if(!nuvem.mestre)return;[0,1,2].forEach(i=>{const el=[...cartoes.children].find(c=>c.querySelector('button')?.textContent==='Salvar habilidade '+(i+1));if(!el||!data['habs'+i])return;
 for(const[k,t]of[['alv','Máximo de alvos'],['cx','Mana extra por alvo']]){const c=nrm(t,data[k+i]);c.onchange=()=>{data[k+i]=c.value;save()};el.append(E('label',{},t+' ',c))}})};habs();
-db.channel('combates').on('postgres_changes',{event:'*',schema:'public',table:'combates'},()=>combate()).subscribe();combate();
+combate();
 // ===== HUD, arena e reconexão =====
 const spriteDe=k=>{const f=k?abrir(k):{};return f.sprite??(f.monstro||!k?monstro(f.nome):0)};
 function palco(cen,lista,meu){if(meu==='b')lista=lista.map(o=>({...o,l:o.l==='a'?'b':'a'}));const XY=[[25,62],[11,71],[32,80],[16,90]],n={a:0,b:0},bs=[],cena=E('div',{className:'cena'}),leg={a:E('div'),b:E('div')};cena.style.backgroundImage=`url(arena_${cen==='floresta'?'floresta':'caverna'}.jpg)`;
@@ -855,10 +858,16 @@ const ajusta=()=>{const v=window.visualViewport;document.documentElement.style.s
 window.visualViewport?.addEventListener('resize',ajusta);window.visualViewport?.addEventListener('scroll',ajusta);ajusta();
 // um canal só, religado ao voltar para a aba
 let ultimo=0;
-function ligar(){db.removeAllChannels?.();const f=(table,fn)=>[{event:'*',schema:'public',table,filter:'sala=eq.'+nuvem.sala},fn];
-db.channel('mesa'+Date.now()).on('postgres_changes',...f('docs',p=>{if(p.new.chave&&recebe(p.new))nuvem.atualiza(p.new.chave)})).on('postgres_changes',...f('duelos',()=>nuvem.duelo())).on('postgres_changes',...f('msgs',p=>{if(p.eventType==='INSERT')nuvem.msg()})).on('postgres_changes',...f('combates',()=>combate())).subscribe()}
-async function reconectar(){if(document.hidden||Date.now()-ultimo<2000)return;ultimo=Date.now();try{ligar();const{data:l}=await db.from('docs').select().eq('sala',nuvem.sala);(l||[]).forEach(r=>{if(recebe(r))nuvem.atualiza(r.chave)});await nuvem.duelo();await combate();await conversa();await mini()}catch(e){ultimo=0}}
-for(const ev of['focus','pageshow','online'])addEventListener(ev,reconectar);document.addEventListener('visibilitychange',reconectar);setTimeout(ligar,1500);
+let canal=null,ligando=false,religar=0;
+async function ligar(){if(ligando)return;ligando=true;try{clearTimeout(religar);if(canal){const c=canal;canal=null;await db.removeChannel?.(c)}
+const f=(table,fn)=>[{event:'*',schema:'public',table,filter:'sala=eq.'+nuvem.sala},fn];
+const novo=db.channel('sala:'+nuvem.sala).on('postgres_changes',...f('docs',p=>{if(p.new?.chave&&recebe(p.new))nuvem.atualiza(p.new.chave)})).on('postgres_changes',...f('duelos',()=>nuvem.duelo())).on('postgres_changes',...f('msgs',p=>{if(p.eventType==='INSERT')nuvem.msg()})).on('postgres_changes',...f('combates',()=>combate()));
+canal=novo;novo.subscribe(st=>{if(canal===novo&&(st==='CHANNEL_ERROR'||st==='TIMED_OUT')){clearTimeout(religar);religar=setTimeout(ligar,4000)}})}finally{ligando=false}}
+async function reconectar(){if(document.hidden||Date.now()-ultimo<2000)return;ultimo=Date.now();try{await ligar();const{data:l}=await db.from('docs').select().eq('sala',nuvem.sala);(l||[]).forEach(r=>{if(recebe(r))nuvem.atualiza(r.chave)});await nuvem.duelo();await combate();await conversa();await mini()}catch(e){ultimo=0}}
+for(const ev of['focus','pageshow','online'])addEventListener(ev,reconectar);document.addEventListener('visibilitychange',reconectar);ligar();
+// uma consulta por vez, para resposta antiga não sobrescrever a nova
+const fila=fn=>{let atual=null,denovo=false;return()=>{if(atual){denovo=true;return atual}atual=(async()=>{try{do{denovo=false;await fn()}while(denovo)}finally{atual=null}})();return atual}};
+nuvem.duelo=fila(nuvem.duelo);combate=fila(combate);
 
 
 
