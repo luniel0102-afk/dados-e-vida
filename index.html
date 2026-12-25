@@ -98,7 +98,11 @@ button[aria-pressed=true]{background:#7a6120!important;filter:none}
 .carta{padding:.6rem}.carta .row{flex-wrap:nowrap;width:100%}.carta .row select{flex:1 1 0;width:0}.carta .row input{flex:0 0 4.5rem;width:4.5rem}
 body.hud{height:100dvh;overflow:hidden;padding:0}
 .hud main{display:flex;flex-direction:column;gap:.4rem;height:100dvh;max-width:32rem;padding:calc(.4rem + env(safe-area-inset-top,0px)) .5rem calc(.4rem + env(safe-area-inset-bottom,0px))}
-#centro{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 .2rem}
+#centro{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 .2rem}
+/* Garante rolagem vertical dos formulários longos dentro da ficha/HUD */
+.hud #centro>.tab:not([hidden]),.hud #centro>#menu:not([hidden]){min-height:min-content;overflow:visible}
+.hud #centro .carta,.hud #centro .list{min-width:0;max-width:100%}
+#arena{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .hud #vit{display:grid;grid-template-columns:2.2rem 1fr 6.5rem;grid-auto-flow:row dense;align-items:center;gap:.2rem .5rem;margin:0;padding:.3rem .6rem}
 #vit .head,#vit>button{grid-column:1/-1}#vit .top{display:contents}#vit label[for$=c]{grid-column:1}#vit .top>span{grid-column:3;white-space:nowrap}#vit .top input{width:2.6rem!important;border:0!important;min-height:0;padding:0}#vit .bar{grid-column:2;margin:0;border:2px solid var(--gold)}#hpb .fill{background:#f2bd16!important}
 .hud nav{grid-template-columns:repeat(4,auto);padding:0 .2rem;gap:.2rem}.hud nav button:nth-child(n+5){display:none}.hud nav button{font-size:1.05rem;padding:0 .3rem}
@@ -595,6 +599,11 @@ const tela=$('arena')||document.body.appendChild(E('div',{id:'arena'}));
 const die=E('div',{className:'d',textContent:'⚔️'}),sai=()=>{try{localStorage.duelo=x.id}catch(e){}tela.remove()};
 const pl=palco(x.cen,[{l:'a',s:x.js??0,n:x.jn||'Herói',pct:pctDe(x.ficha)},{l:'b',s:x.ms??monstro(x.mn),n:x.mn||'Mestre',pct:pctDe(x.monstro)}],nuvem.mestre?'b':'a'),[h,m]=pl.bs;
 const titulo=E('h2'),corpo=E('div');tela.replaceChildren(titulo,pl.el,die,corpo);
+// Comentários vinculados ao ID desta batalha; ficam no histórico da sala.
+const prefixo=`[Batalha #${x.id}] `,comentarios=E('div',{className:'carta',style:'max-width:34rem;margin:.6rem auto;text-align:left'}),listaCom=E('div',{style:'max-height:8rem;overflow-y:auto;overscroll-behavior:contain'}),linhaCom=E('div',{className:'row'}),campoCom=E('input',{type:'text',placeholder:'Comentar nesta batalha…',ariaLabel:'Comentário da batalha',maxLength:240,style:'flex:1;min-width:0'}),enviaCom=E('button',{textContent:'Enviar'});
+const atualizaCom=async()=>{try{const{data}=await db.from('msgs').select('nome,texto').eq('sala',nuvem.sala).eq('tipo','chat').like('texto',prefixo+'%').order('id',{ascending:true}).limit(30);listaCom.replaceChildren(...(data||[]).map(m=>E('p',{},E('b',{textContent:m.nome+': '}),m.texto.slice(prefixo.length))));listaCom.scrollTop=listaCom.scrollHeight}catch(e){}};
+const mandaCom=async()=>{const texto=campoCom.value.trim();if(!texto)return;enviaCom.disabled=true;try{const{error}=await db.from('msgs').insert({sala:nuvem.sala,nome:eu(),texto:(prefixo+texto).slice(0,300),tipo:'chat'});if(error)throw error;campoCom.value='';await atualizaCom()}catch(e){numero('Não foi possível enviar o comentário','#ff6b5e')}finally{enviaCom.disabled=false}};
+enviaCom.onclick=mandaCom;campoCom.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();mandaCom()}};linhaCom.append(campoCom,enviaCom);comentarios.append(E('b',{textContent:'Comentários da batalha'}),listaCom,linhaCom);corpo.append(comentarios);atualizaCom();const timerCom=setInterval(()=>{if(!tela.isConnected){clearInterval(timerCom);return}atualizaCom()},5000);
 const atk=x.atk||'m',def=atk==='j'?'m':'j',meuLado=nuvem.mestre?'m':'j',pronto=x.rj!=null&&x.rm!=null,tj=x.rj+x.bj,tm=x.rm+x.bm,venceu=(atk==='j'?tj>tm:tm>tj)?atk:def;
 const cancela=()=>E('button',{textContent:'Cancelar batalha',onclick:async()=>{await acha(x.id);sai()}});
 if(x.feito){const ef=x.efeito,b=l=>l==='j'?h:m;
@@ -774,7 +783,7 @@ if(!parts.some(p=>p.l==='a')||!parts.some(p=>p.l==='b'))return numero('Monte os 
 let fechado=0,marca8='',antes8={};const volta=E('button',{id:'volta',textContent:'⚔️ Voltar ao combate',hidden:true,onclick(){fechado=0;marca8='';combate()}});document.body.append(volta);
 async function combate(){const[x]=await ok(db.from('combates').select().eq('sala',nuvem.sala).eq('feito',false).order('id',{ascending:false}).limit(1));
 if(!x){$('combate')?.remove();volta.hidden=true;return}if(fechado===x.id){volta.hidden=false;return}volta.hidden=true;
-const s=x.estado,ps=s.ps,p=ps[s.vez],pend=s.pend,minha=nuvem.mestre||p.dono===nuvem.eu,m=JSON.stringify(s);if(m===marca8&&$('combate'))return;marca8=m;
+const s=x.estado,ps=s.ps,p=ps[s.vez],pend=s.pend,minha=p.m?nuvem.mestre:p.dono===nuvem.eu,m=JSON.stringify(s);if(m===marca8&&$('combate'))return;marca8=m;
 const tela=$('combate')||document.body.appendChild(E('div',{id:'combate'}));
 const pl=palco(s.cen,ps.map((o,i)=>({l:o.l,s:o.s??monstro(o.n),n:o.n+(o.postura?' · '+o.postura:''),pct:pctDe(o.k,o.st),vez:i===s.vez})),(ps.find(o=>o.dono===nuvem.eu&&(!nuvem.mestre||o.m))||{}).l);
 const ordem=ps.map((o,i)=>i);ordem.forEach((i,j)=>{const o=ps[i],b=pl.bs[j],c=x.id+':'+i,r={bem:0,ferido:1,morrendo:2,morto:3};if(o.st==='morto')b.toca(3,false);else if(r[o.st]>r[antes8[c]])b.toca(2,false);antes8[c]=o.st});
@@ -788,7 +797,12 @@ al.replaceChildren(...(usa&&!(hab&&f['tipo'+h]==='buff')?ps.map((o,i)=>o.st!=='m
 ac.onchange=hs.onchange=alvos;alvos();
 corpo.append(E('div',{className:'row'},ac,hs),al,E('button',{textContent:'Confirmar',onclick(){const sel=[...al.querySelectorAll('[aria-pressed=true]')].map(b=>+b.value);if(al.children.length&&!sel.length)return numero('Escolha o alvo','#ffc83d');chama('declarar',{c:x.id,acao:ac.value,alvos:sel,h:ac.value==='habilidade'||ac.value==='item'?+hs.value:null})}}))}
 else corpo.append(E('p',{textContent:'Esperando '+p.n+'…'}));
-tela.append(E('div',{className:'row'},E('button',{textContent:'Minimizar',onclick(){fechado=x.id;tela.remove();volta.hidden=false}}),nuvem.mestre?E('button',{textContent:'Encerrar combate',onclick:()=>chama('encerrar',{c:x.id})}):''))}
+ const tipoMsg='bat'+x.id,area=E('section',{className:'carta',style:'margin:1rem auto;max-width:42rem;text-align:left'}),titulo=E('h3',{textContent:'💬 Comentários da batalha'}),listaMsg=E('div',{style:'max-height:10rem;overflow:auto'}),entrada=E('input',{maxlength:300,placeholder:'Comentar nesta batalha…',ariaLabel:'Comentário da batalha'}),enviar=E('button',{textContent:'Enviar comentário'});
+ const carregaMsgs=async()=>{try{const ms=await ok(db.from('msgs').select('nome,texto').eq('sala',nuvem.sala).eq('tipo',tipoMsg).order('id',{ascending:true}).limit(60));listaMsg.replaceChildren(...(ms||[]).map(v=>E('p',{},E('b',{textContent:(v.nome||'Jogador')+': '}),v.texto)));listaMsg.scrollTop=listaMsg.scrollHeight}catch(e){}};
+ enviar.onclick=async()=>{const texto=entrada.value.trim();if(!texto)return;enviar.disabled=true;try{await ok(db.from('msgs').insert({sala:nuvem.sala,nome:eu(),texto:texto.slice(0,300),tipo:tipoMsg}));entrada.value='';await carregaMsgs()}catch(e){numero('Não foi possível comentar: '+(e.message||e),'#ff6b5e')}finally{enviar.disabled=false}};
+ entrada.onkeydown=e=>{if(e.key==='Enter')enviar.click()};
+ area.append(titulo,listaMsg,E('div',{className:'row'},entrada,enviar));corpo.append(area);carregaMsgs();
+ tela.append(E('div',{className:'row'},E('button',{textContent:'Minimizar',onclick(){fechado=x.id;tela.remove();volta.hidden=false}}),nuvem.mestre?E('button',{textContent:'Encerrar combate',onclick:()=>chama('encerrar',{c:x.id})}):''))}
 const habs8=habs;habs=()=>{habs8();if(!nuvem.mestre)return;[0,1,2].forEach(i=>{const el=[...cartoes.children].find(c=>c.querySelector('button')?.textContent==='Salvar habilidade '+(i+1));if(!el||!data['habs'+i])return;
 for(const[k,t]of[['alv','Máximo de alvos'],['cx','Mana extra por alvo']]){const c=nrm(t,data[k+i]);c.onchange=()=>{data[k+i]=c.value;save()};el.append(E('label',{},t+' ',c))}})};habs();
 db.channel('combates').on('postgres_changes',{event:'*',schema:'public',table:'combates'},()=>combate()).subscribe();combate();
