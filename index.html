@@ -1,5 +1,17 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
+<html lang="pt-BR"><!--
+MAPA DO CÓDIGO (leia antes de editar; tudo do site está neste arquivo)
+- <style>: aparência. Regras mais abaixo vencem as de cima.
+- HTML: #porta (login e salas), main (ficha e abas), #roll (dados), #chat, #arena (duelo), #combate (equipes).
+- config.js: URL_DB e CHAVE (chave PÚBLICA do Supabase). Nunca pôr chave secreta.
+- "nuvem": cópia local da sala. ler/grava guardam em docs; recebe aplica mudanças dos outros.
+- entrar(): entra na sala UMA vez. montar(): carrega dados e chama iniciar(), painelMestre(), nuvem.hud().
+- iniciar(): quase todo o jogo. Blocos posteriores REDEFINEM funções anteriores: vale a última definição.
+- ligar()/reconectar(): um único canal Realtime por sala.
+Regras de jogo ficam no banco (arquivos atualizar*.sql): rolar, resolver, declarar, revelar, gasta, usar, protege_ficha.
+Imagens: sprites.png (8 colunas; 4 linhas por personagem: parado, ataque, dano, morte; lista Q), icones.png, emotes.png, arena_*.jpg, m_*.png e r_*.png (molduras).
+-->
+<head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dados e Vida</title>
 <meta name="claude:search" content="Rolador de dados de RPG com ficha de personagem e barras de vida e mana animadas. Escolha d4 a d100, role com animação e use o resultado como dano ou cura. Visual de mesa de jogo em roxo com um dado grande que quica.">
@@ -87,7 +99,6 @@ body.anda{animation:fundo 24s linear infinite}@keyframes fundo{to{background-pos
 #roll{background:#171d1d!important;border:3px solid var(--gold)!important;border-image:none!important;border-radius:1rem 1rem 0 0;padding:1rem 1rem calc(6rem + env(safe-area-inset-bottom,0px))!important}
 body:has(#roll:not([hidden])) #chatfab{display:none}
 .itc{display:inline-block;width:2rem;height:2rem;vertical-align:middle;border:2px solid transparent;border-radius:.4rem;background:url(icones.png) 0 0/700% 600%;image-rendering:pixelated}
-button[aria-pressed=false] .itc{filter:grayscale(1) opacity(.6)}
 .mk{display:inline-block;background:#8d8d8d;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}button:is(:hover,:active,[aria-pressed=true]) .mk{background:var(--gold)}#chatfab .mk{width:2rem;height:2rem;margin:0;background:#fff}
 
 :root,:root[data-theme]{--bg:#141218;--panel:#141218;--gold:#c8a856;--die:#416a92;--ink:#f6efd8}
@@ -280,6 +291,11 @@ input,select,textarea{font-size:max(16px,1.15rem)!important}
 
 /* controles da batalha não esticam na tela larga */
 #arena .row select{max-width:22rem}
+/* ===== Rolagem das colunas no computador: a linha do meio não pode crescer além da tela ===== */
+@media(min-width:900px){.hud main{grid-template-rows:auto minmax(0,1fr) auto!important;height:100dvh;overflow:hidden}.hud #centro{min-height:0;overflow-y:auto!important}}
+/* ===== Ícones de item e de emoji ===== */
+.grade-ic{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.9rem,1fr));gap:.3rem;margin:.4rem 0}.carta .grade-ic button{min-width:0;padding:0!important}
+.itp{width:2rem;height:2rem;fill:#f6efd8;vertical-align:middle;border:2px solid transparent;border-radius:.3rem}.itc{width:1.4em!important;height:1.4em!important;border:0;margin-right:.2em}.carta>.itc{width:2.8rem!important;height:2.8rem!important}
 </style></head><body><div id="porta"><h1>Mesa de RPG</h1><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div><button id="conv">Entrar como convidado</button></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button><button id="sairjogo">Trocar de conta</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
@@ -332,6 +348,7 @@ function recebe(r){nuvem.donos[r.chave]=r.dono;const s=firme(r.valor);if(s===nuv
 if(nuvem.espera[r.chave]){const meu=nuvem.store[r.chave],base=nuvem.visto[r.chave]&&JSON.parse(nuvem.visto[r.chave]);if(!meu||!base||Array.isArray(meu))return false;
 const local=Object.entries(meu).filter(([c,v])=>firme(v)!==firme(base[c]));Object.keys(meu).forEach(c=>delete meu[c]);Object.assign(meu,r.valor,Object.fromEntries(local));nuvem.visto[r.chave]=s;return true}nuvem.visto[r.chave]=s;
 const a=nuvem.store[r.chave];if(a&&!Array.isArray(a)){Object.keys(a).forEach(k=>delete a[k]);Object.assign(a,r.valor)}else if(a)a.splice(0,a.length,...r.valor);else nuvem.store[r.chave]=r.valor;return true}
+// ===== ENTRADA NA SALA (a trava nuvem.entrando evita elementos duplicados) =====
 async function entrar(sala){if(nuvem.entrando)return;nuvem.entrando=true;porta.style.pointerEvents='none';G('perro').textContent='Entrando na sala…';
 try{await montar(sala)}catch(e){if(document.body.contains(porta)){nuvem.entrando=false;porta.style.pointerEvents='';G('perro').textContent='Não consegui entrar: '+(e.message||e)}throw e}}
 async function montar(sala){nuvem.sala=sala;const s=await ok(db.from('salas').select().eq('id',sala).single());nuvem.mestre=s.mestre===nuvem.eu;
@@ -369,6 +386,7 @@ const botao=(t,f)=>Object.assign(document.createElement('button'),{textContent:t
 if(u){const minhas=await ok(db.from('salas').select().order('codigo'));G('minhas').replaceChildren(...minhas.map(x=>botao((x.codigo||'Sala sem código')+(x.mestre===u.id?' (mestre)':''),()=>abre(x.id))));
 const{data:pub}=await db.rpc('salas_publicas');G('publicas').replaceChildren(...(pub||[]).filter(x=>x.codigo).map(x=>botao(x.codigo,()=>vai('entrar_sala',x.codigo))))}
 let ult;try{ult=localStorage.sala}catch(e){}if(u&&ult){const s=await ok(db.from('salas').select().eq('id',ult));if(s.length)entrar(ult)}})();
+// ===== PAINEL DO MESTRE: código, cartas das fichas, backup =====
 async function painelMestre(s){
 const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e},linha=(...f)=>el('div',{className:'row'},...f);
 const gm=el('details',{id:'gm',open:true}),cartas=el('div',{id:'cartas'}),dono=el('select',{ariaLabel:'Jogador dono da ficha'}),arq=el('input',{type:'file',accept:'.json',hidden:true}),msg=el('p',{ariaLive:'polite'});
@@ -391,6 +409,7 @@ dono.replaceChildren(new Option('Mestre',nuvem.eu),...membros.map(m=>new Option(
 dono.onfocus=async()=>{membros=await ok(db.from('membros').select().eq('sala',nuvem.sala))};
 gm.append(el('summary',{textContent:'👑 Painel do mestre'}),el('div',{id:'codigao',textContent:s.codigo}),barraSala,el('h3',{textContent:'Mesa'}),cartas,fichas,linha(el('label',{textContent:'Dono da ficha '}),dono),linha(G('apagar'),G('aviso')),el('h3',{textContent:'Backup'}),linha(exporta,importa,confirmar),arq,msg);
 G('vit').before(gm);velho.hidden=true;nuvem.painel()}
+// ===== JOGO: ficha, dados, batalha, chat. Chamado uma única vez por montar() =====
 function iniciar(){
 
 const $=id=>document.getElementById(id),die=$('die'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -411,6 +430,7 @@ const crit=sides==20&&n==1&&sum==20,fail=sides==20&&n==1&&sum==1;
 $('msg').textContent=(crit?'Acerto crítico! ':fail?'Falha crítica! ':'')+`${n}d${sides}: ${rolls.join(' + ')}${mod?(mod>0?' + ':' − ')+Math.abs(mod):''} = ${total}`;
 burst(crit?'#ffc83d':fail?'#e45850':'#b9a2ff',crit?70:24);
 beep(crit?880:fail?110:520,.3);if(crit)setTimeout(()=>beep(1320,.4),150)}};tick()};
+// --- ficha: leitura/gravação dos campos, atributos, listas e barras de vida/mana ---
 const lock=v=>['dmg','heal','spend','rest'].forEach(i=>$(i).disabled=v);
 const ler=nuvem.ler,grava=nuvem.grava,mesa=nuvem.mesa,cache={},campos=[],listas=[];
 const abrir=k=>cache[k]||(cache[k]=ler(k,{}));let data=abrir(mesa.ativa);
@@ -513,6 +533,7 @@ const n=+(q||1);if(n<1||n>20||l<2||l>1000)return invalida();const r=Array.from({
 die.textContent=total;last=Math.max(0,total);lock(false);$('msg').textContent=`${det.join(' ')} = ${total}`;beep(520,.2);if(!calm)die.animate([{transform:'scale(1.4) rotate(180deg)'},{transform:'none'}],400)};
 
 // atualização em tempo real
+// --- quando outra pessoa muda um dado, esta função atualiza a tela ---
 nuvem.atualiza=k=>{if(k.startsWith('ficha')){if(!mesa.lista.includes(k)&&(nuvem.mestre||nuvem.donos[k]===nuvem.eu))mesa.lista.push(k);if(k===mesa.ativa&&!document.activeElement.matches('input,textarea'))trocar(k);else menus()}
 else if(k==='biblioteca'||k==='bibpub'){if(k===(nuvem.mestre?'biblioteca':'bibpub')){const n=[...ler(k,[])];bib.splice(0,bib.length,...n);nuvem.bib()}}else if(k==='vitrine')nuvem.vitrine();else mundo()};
 const DS=[4,6,8,10,12,20,100],opc=(sel,v)=>{sel.replaceChildren(...DS.map(n=>new Option('d'+n,n)));sel.value=v};opc($('pd'),20);opc($('pdano'),6);
@@ -585,6 +606,7 @@ nuvem.vitrine=vitrine;nuvem.bib=()=>{publica();mostraBib()};mostraBib();besta();
 const Q=[6,6,4,4,6,6,4,4,6,7,4,4,6,8,4,4,6,6,4,4,6,6,4,4,6,6,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,8,4,4],LADO=224;let NS=7;
 const ACOES={atacar:'⚔️ Atacar',defender:'🛡️ Defender',desviar:'💨 Desviar',contra:'↩️ Contra-atacar',habilidade:'✨ Habilidade',item:'🎒 Item'};
 const monstro=n=>1+[...(n||'Mestre')].reduce((a,c)=>a+c.charCodeAt(0),0)%3;
+// --- anima um personagem de sprites.png. Q = quadros por linha ---
 function boneco(c,flip){c=(+c||0)%NS;const e=E('div',{className:'spr'}),s=E('div',{},e);if(flip)s.style.transform='scaleX(-1)';let t;
 const toca=(a,loop=true)=>{clearInterval(t);const r=c*4+a;let f=0;const pinta=()=>e.style.backgroundPosition=`-${f*LADO}px -${r*LADO}px`;pinta();
 t=setInterval(()=>{if(!e.isConnected&&f>0)return clearInterval(t);if(++f>=Q[r]){if(!loop){clearInterval(t);if(a!==3)toca(0);return}f=0}pinta()},110)};toca(0);return{el:s,e,toca}}
@@ -592,7 +614,7 @@ const pisca=(b,cor)=>b.e.animate([0,1,0,1,0].map((v,i)=>({filter:v?cor:'none',tr
 const quemE=(x,l)=>l==='j'?x.jn||'Herói':x.mn||'Mestre';
 $('pedirb').onclick=async()=>{const f=$('alvo').value,m=$('mon').value,a=$('patr').value;if(!f)return numero('Sem jogadores','#ffc83d');
 await ok(db.from('duelos').insert({sala:nuvem.sala,jogador:nuvem.donos[f],ficha:f,monstro:m,jn:nomeDe(f),mn:m?nomeDe(m):'Mestre',js:spriteDe(f),ms:m?spriteDe(m):monstro('Mestre'),cen:$('cen').value,atk:$('patk').value,dj:+$('pd').value,dano:+$('pdano').value,vale:$('pvale').getAttribute('aria-pressed')==='true',vj:vant(f,a),vm:vant(m,a)}));nuvem.duelo()};
-let chave='';
+let chave='',minhaFace=null; // minhaFace: o número que ESTE aparelho tirou no duelo atual
 const acha=id=>db.from('duelos').update({feito:true,texto:'Batalha cancelada.'}).eq('id',id).eq('feito',false);
 nuvem.duelo=async()=>{const[x]=await ok(db.from('duelos').select().eq('sala',nuvem.sala).order('id',{ascending:false}).limit(1));if(!x)return;
 if(x.feito&&/cancelad/.test(x.texto||'')){$('arena')?.remove();return}
@@ -615,12 +637,12 @@ const ganhei=ef.venceu===meuLado;b(atk).toca(1,false);
 setTimeout(()=>{if(!tela.isConnected)return;if(ef.n){const alvo=b(ef.alvo);if(ef.tipo==='dano'){alvo.toca(ef.morreu?3:2,false);pisca(alvo,'brightness(3) sepia(1) hue-rotate(-50deg) saturate(8)');numero('-'+ef.n,'#ff6b5e')}else{pisca(alvo,'drop-shadow(0 0 14px #69ff8a) brightness(1.6)');numero('+'+ef.n,'#69d678')}}
 tela.querySelector('.faixa').append(E('div',{className:'fim '+(ganhei?'vit':'der'),textContent:ganhei?'VITÓRIA!':'DERROTA'}));boom(ganhei?'#ffc83d':'#e45850');(ganhei?[523,659,784,1047]:[330,262,196,131]).forEach((f,i)=>setTimeout(()=>beep(f,.25),i*130))},650);
 die.textContent=`${tj}×${tm}`;titulo.textContent=x.texto;corpo.append(E('button',{textContent:'Continuar',onclick:sai}));return}
-if(pronto){die.textContent='❔';titulo.textContent='Dados lançados! Resultado oculto';
+if(pronto){die.textContent=minhaFace?.id===x.id?minhaFace.face:'❔';titulo.textContent='Dados lançados! Resultado oculto';
 if(!nuvem.mestre){corpo.append(E('p',{textContent:'O mestre está decidindo o que cada um faz…'}));return}
 const lado=(l,cura)=>{const t=E('select',{ariaLabel:'Efeito'},new Option('Dano','dano'),new Option('Nada','nada'),...(cura?[new Option(`Cura (+${cura})`,'cura')]:[])),q=E('span',{});if(cura)t.value='cura';if(['desviar','defender'].includes(l==='j'?x.aj:x.am)){t.replaceChildren(new Option('Sem dano (só se protege)','nada'),...(cura?[new Option(`Cura (+${cura})`,'cura')]:[]));}return{el:E('div',{className:'carta'},E('b',{textContent:`Se ${quemE(x,l)} vencer`}),E('p',{textContent:`${ACOES[l==='j'?x.aj:x.am]||''} ${(l==='j'?x.hab:x.hm)||''}`}),E('div',{className:'row'},t,q)),v:()=>({tipo:t.value})}};
 const J=lado('j',x.cj),M=lado('m',x.cm);corpo.append(J.el,M.el,E('button',{textContent:'🎭 Revelar!',async onclick(){this.disabled=true;try{await ok(db.rpc('resolver',{d:x.id,ej:J.v(),em:M.v()}));chave='';nuvem.duelo()}catch(e){numero(e.message,'#ff6b5e');this.disabled=false}}}),cancela());return}
 const meu=nuvem.mestre?x.rm:x.rj;
-if(meu!=null){titulo.textContent='Dado lançado! Esperando o outro lado…';corpo.append(E('div',{className:'lua'}));if(nuvem.mestre)corpo.append(cancela());return}
+if(meu!=null){if(minhaFace?.id===x.id){die.textContent=minhaFace.face;corpo.append(E('p',{textContent:'Seu dado: '+minhaFace.face}))}else die.textContent='✓';titulo.textContent='Dado lançado! Esperando o outro lado…';corpo.append(E('div',{className:'lua'}));if(nuvem.mestre)corpo.append(cancela());return}
 const ataco=atk===meuLado;titulo.textContent=ataco?'Sua vez de atacar!':`${quemE(x,atk)} vai atacar! Como reage?`;
 const ficha=nuvem.mestre?null:abrir(x.ficha),sel=E('select',{ariaLabel:'Ação'},...(ataco?['atacar','habilidade','item']:['defender','desviar','contra','habilidade','item']).map(a=>new Option(ACOES[a],a)));
 const meus=nuvem.mestre?(x.monstro?abrir(x.monstro):{}):ficha,hs=E('select',{ariaLabel:'Qual',hidden:true});
@@ -629,8 +651,8 @@ sel.onchange=()=>{const it=sel.value==='item';hs.hidden=!it&&sel.value!=='habili
 const bonus=E('input',{type:'number',value:0}),dado=E('select',{ariaLabel:'Seu dado'});opc(dado,20);
 const vai=E('button',{textContent:'🎲 Rolar!',async onclick(){const acao=sel.value;if(!hs.hidden&&!hs.options.length)return numero('Você não tem isso','#ffc83d');vai.disabled=true;segura=true;let r;try{r=await ok(db.rpc('rolar',{d:x.id,bonus:0,acao,h:hs.value===''?null:+hs.value,faces:x.dj}))}catch(e){segura=false;numero(e.message,'#ff6b5e');vai.disabled=false;return}
 let i=0;(function gira(){die.textContent=d(x.dj);beep(200+i*30,.04);if(i%4===0)(Math.random()<.5?h:m).toca(1,false);if(i++<18)return setTimeout(gira,60+i*6);
-die.textContent=r?r.face:'?';titulo.textContent=r?`Você tirou ${r.face}${r.bonus?` + ${r.bonus} de bônus = ${r.face+r.bonus}`:''}`:'Já rolado';boom('#ffffff');setTimeout(()=>{segura=false;chave='';nuvem.duelo()},3000)})()}});
-die.textContent='d'+x.dj;corpo.append(E('div',{className:'row'},sel,hs),E('div',{className:'row'},vai));if(nuvem.mestre)corpo.append(cancela())};
+die.textContent=r?r.face:'?';titulo.textContent=r?`Você tirou ${r.face}${r.bonus?` + ${r.bonus} de bônus = ${r.face+r.bonus}`:''}`:'Já rolado';boom('#ffffff');if(r)minhaFace={id:x.id,face:r.face};setTimeout(()=>{segura=false;chave='';nuvem.duelo()},4500)})()}});
+die.textContent='d'+x.dj;if(minhaFace?.id===x.id)die.textContent=minhaFace.face;corpo.append(E('div',{className:'row'},sel,hs),E('div',{className:'row'},vai));if(nuvem.mestre)corpo.append(cancela())};
 // habilidades: nome, descrição e custo
 const bc=E('input',{id:'bc',type:'number',placeholder:'Custo de mana *',ariaLabel:'Custo de mana'});$('bdesc').after(bc);
 $('bs').onclick=()=>{const n=$('bn').value.trim(),dd=$('bdesc').value.trim(),c=Math.trunc(+bc.value);if(!n||!dd||!(c>0))return numero('Nome, descrição e custo!','#ffc83d');bib.push({n,d:dd,c,pub:false});grava('biblioteca',bib);$('bn').value=$('bdesc').value=bc.value='';mostraBib()};
@@ -684,13 +706,28 @@ if(!nuvem.mestre)for(const i of['hpc','hpx','mpc','mpx','lv'])$(i).readOnly=true
 const ult=trocar;trocar=k=>{ult(k);itens();rotulo()};habs();itens();rotulo();vitrine();mostraBib();
 // ===== interface 5 =====
 const P={chat:'M4 4h16v12H10l-5 4v-4H4z',smile:'M4 4h16v16H4zM8 9h1M15 9h1M8 14l2 2h4l2-2',heroi:'M6 20v-9l6-7 6 7v9h-4v-6h-4v6z',monstro:'M5 3l3 5h8l3-5v11l-4 6H9l-4-6zM9 12h1M14 12h1',olho:'M2 12l5-6h10l5 6-5 6H7zM11 11h2v2h-2z',oculto:'M2 12l5-6h10l5 6-5 6H7zM4 4l16 16',cor:'M12 3l8 9v4l-4 5H8l-4-5v-4zM9 14h1'};
-const icone=n=>{const velho={pocao:23,espada:4,escudo:9,anel:21,chave:29,pergaminho:7,gema:0,comida:36},k=n in velho?velho[n]:/^i\d+$/.test(n)?+n.slice(1):-1;
+// PIX: desenhos 10x10 dos ícones de item ('#' = pixel aceso, '/' = nova linha). Itens guardam 'p0', 'p1'...
+const PIX=['........##/.......###/......###./.....###../.#..###.../..####..../...##...../..####..../.##..#..../##........','..###...../.#####..../######..../.###.#..../..#..##.../......##../.......##./........##/........../..........',
+'..##....../..#.#...../..#..#..../..#...#.../##########/..#...#.../..#..#..../..#.#...../..##....../..........','##########/#...##...#/#...##...#/##########/#...##...#/.#..##..#./.#..##..#./..#.##.#../...####.../....##....',
+'...####.../....##..../....##..../...#..#.../..#....#../.#......#./.########./.########./..######../..........','..........//...####.../..##..##../.##....##./.#......#./.##....##./..##..##../...####.../..........',
+'#........#/#........#/.#......#./.#......#./..#....#../...#..#.../....##..../...####.../...####.../....##....','.###....../#...#...../#...#...../.###....../...##...../....##..../.....##.../......###./.......#../......##..',
+'.########./.#......##/.#.####.##/.#......##/.#.####.##/.#......##/.#......##/.########./.########./..........','.########./#.######../.#......../.#.####.../.#......../.#.#####../.#......../..######.#/...#######/..........',
+'....#...../...#....../.##.##..../########../########../########../########../.######.../..##.##.../..........','......##../.....####./....#####./...#####../..#####.../..####..../.###....../###......./##......../..........',
+'..######../.#.#..#.#./##########/.#..##..#./..#.##.#../...#..#.../....##..../........../........../..........','#...##...#/##..##..##/###.##.###/##########/##########/##########/.########./.########./........../..........',
+'.##...##../####.####./#########./#########./#########./.#######../..#####.../...###..../....#...../..........','...####.../..#....#../..######../.########./##########/###.##.###/##########/##########/.########./..........'];
+const pixel=i=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('viewBox','-1 -1 12 12');e.setAttribute('class','itp');e.setAttribute('shape-rendering','crispEdges');
+e.innerHTML='<path d="'+PIX[i].split('/').map((l,y)=>[...l].map((c,x)=>c==='#'?`M${x} ${y}h1v1h-1z`:'').join('')).join('')+'"/>';return e};
+const icone=n=>{if(/^p\d+$/.test(n)&&PIX[+n.slice(1)])return pixel(+n.slice(1));const velho={pocao:23,espada:4,escudo:9,anel:21,chave:29,pergaminho:7,gema:0,comida:36},k=n in velho?velho[n]:/^i\d+$/.test(n)?+n.slice(1):-1;
 if(k>=0){const e=document.createElement('span');e.className='itc';e.style.backgroundPosition=`${k%7/6*100}% ${(k/7|0)*20}%`;return e}
 if(n==='chat'||n==='smile'){const e=document.createElement('span');e.className='ic mk';e.style.webkitMaskImage=e.style.maskImage=`url(ic_${n}.png)`;return e}
 const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','ic ic-'+n);s.innerHTML=`<path d="${P[n]}"/>`;return s};
-const MAPA={'💬':'chat','😀':'smile','🧙':'heroi','👹':'monstro','👁':'olho','🙈':'oculto'},RE=/(💬|😀|🧙|👹|👁|🙈)\uFE0F?\s*/u;
+// Cada emoji do texto é trocado por um ícone de icones.png. Em <option> não cabe imagem: o emoji só é removido.
+const MAPA={'⚔':4,'🛡':9,'💨':14,'↩':29,'✨':2,'🎒':33,'🧪':23,'⏭':28,'🎲':11,'🍀':36,'💥':19,'💚':1,'❤':1,'💠':0,'🎭':15,'👹':18,'🧙':8,'👑':32,'👁':15,'🙈':27,'💪':12,'🌀':5,'🔥':24,'🌿':34,'🌍':22,'🔒':21,'⏳':28,'💀':39,'🩸':23,'❔':10,'💬':0,'😀':2,'⭐':2};
+const RE=new RegExp('('+Object.keys(MAPA).join('|')+')\\uFE0F?\\s*','u');
 const troca5=raiz=>{const w=document.createTreeWalker(raiz,4),nos=[];while(w.nextNode())if(RE.test(w.currentNode.data))nos.push(w.currentNode);
-for(const t of nos){const m=RE.exec(t.data),pai=t.parentNode;t.data=t.data.replace(RE,'');if(pai&&pai.tagName!=='OPTION')pai.insertBefore(icone(MAPA[m[1]]),t)}};
+for(let t of nos){let m;while(t&&(m=RE.exec(t.data))){const pai=t.parentNode;if(!pai||['SCRIPT','STYLE'].includes(pai.tagName))break;
+if(pai.tagName==='OPTION'||pai.tagName==='TEXTAREA'){t.data=t.data.replace(RE,'');continue}
+const resto=t.splitText(m.index);resto.data=resto.data.slice(m[0].length);const c=m[1]==='💬'?'chat':m[1]==='😀'?'smile':'i'+MAPA[m[1]];pai.insertBefore(icone(c),resto);t=resto}}};
 new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>troca5(n.nodeType===3?n.parentNode||document.body:n)))).observe(document.body,{childList:true,subtree:true});troca5(document.body);
 // chat: esconde os botões, mensagens expiram, contador de não lidas
 let novas=0;const DURA=120000,selo=E('span',{id:'selo',hidden:true});
@@ -709,7 +746,7 @@ if(!nuvem.mestre){let ant='';new MutationObserver(()=>{const t=$('msg').textCont
 // ===== itens e propostas =====
 function vale(x,t){return t==='buff'||t==='passiva'||t==='escudo'?/^[1-9]\d*$/.test(x):/^([1-9]\d*|\d{0,2}d[1-9]\d*([+-]\d+)?)$/i.test(x.trim())}
 Object.assign(P,{pocao:'M10 3h4v5l5 7v4l-2 2H7l-2-2v-4l5-7zM7 14h10',espada:'M20 4v4l-9 9-4-4 9-9zM5 13l6 6M4 20l4-4',escudo:'M12 3l8 3v7l-8 8-8-8V6z',anel:'M8 9h8l3 4v4l-3 4H8l-3-4v-4zM10 9L8 5l4-2 4 2-2 4',chave:'M4 8h6v8H4zM10 12h11v5M17 12v4',pergaminho:'M6 4h14v13l-3 3H4v-4h2zM9 8h8M9 12h8',gema:'M7 4h10l4 6-9 11-9-11zM3 10h18',comida:'M5 11q7-10 14 0zM5 14h14l-3 6H8z'});
-const ICS=Array.from({length:42},(_,i)=>'i'+i),RAR={comum:'#d8d8d8',incomum:'#69d678',raro:'#4aa8ff',epico:'#b47cff',lendario:'#f0a030'},NOME={comum:'Comum',incomum:'Incomum',raro:'Raro',epico:'Épico',lendario:'Lendário'};
+const ICS=PIX.map((_,i)=>'p'+i),RAR={comum:'#d8d8d8',incomum:'#69d678',raro:'#4aa8ff',epico:'#b47cff',lendario:'#f0a030'},NOME={comum:'Comum',incomum:'Incomum',raro:'Raro',epico:'Épico',lendario:'Lendário'};
 const cores=()=>({...RAR,...ler('raridades',{})}),cat=()=>ler('itcat',[]);
 const pinta6=(el,r,ic)=>{const s=icone(ic||'gema');s.style.borderColor=cores()[r||'comum'];s.style.width=s.style.height='2.8rem';el.prepend(s);return el};
 const CAMPOS=['itens','desc','icone','rar','efeito','cura'],aberto=new Set();
@@ -718,7 +755,7 @@ const ver=()=>{const t=E('b',{textContent:n||'Espaço vazio'});t.style.color=cor
 const c=ver();
 if(!nuvem.mestre){if(n&&g('cura'))c.append(E('button',{textContent:'Usar',onclick:()=>usar(i,true)}));return c}
 let ic=g('icone')||'gema';const nm=E('input',{value:n,placeholder:'Nome *'}),ds=E('textarea',{value:g('desc'),placeholder:'Descrição *'}),ef=E('input',{value:g('efeito'),placeholder:'Efeito * (ex.: causa 1d6 de dano)'}),cu=E('input',{value:g('cura'),placeholder:'Cura (ex.: 1d20), se curar'}),
-rr=E('select',{ariaLabel:'Raridade'},...Object.entries(NOME).map(([v,t])=>new Option(t,v))),grade=E('div',{className:'row'},...ICS.map(k=>{const b=E('button',{ariaLabel:k,ariaPressed:k===ic,onclick(){ic=k;[...grade.children].forEach(o=>o.ariaPressed=o===b)}},icone(k));return b}));rr.value=g('rar')||'comum';
+rr=E('select',{ariaLabel:'Raridade'},...Object.entries(NOME).map(([v,t])=>new Option(t,v))),grade=E('div',{className:'grade-ic'},...ICS.map(k=>{const b=E('button',{ariaLabel:k,ariaPressed:k===ic,onclick(){ic=k;[...grade.children].forEach(o=>o.ariaPressed=o===b)}},icone(k));return b}));rr.value=g('rar')||'comum';
 const dados=()=>({t:nm.value.trim(),d:ds.value.trim(),ef:ef.value.trim(),cu:cu.value.trim(),rar:rr.value,ic});
 const ok6=o=>{if(!o.t||!o.d||!o.ef||(o.cu&&!vale(o.cu))){numero('Nome, descrição e efeito','#ffc83d');return false}return true};
 const poe=o=>{Object.assign(data,{['itens'+i]:o.t,['desc'+i]:o.d,['efeito'+i]:o.ef,['cura'+i]:o.cu,['rar'+i]:o.rar,['icone'+i]:o.ic});save();aberto.delete(i);itens()};
@@ -769,7 +806,7 @@ tela.replaceChildren(E('h2',{textContent:sorte?`🍀 Teste de Sorte · você rol
 if(x.feito){const bom=nuvem.mestre?!venceu:venceu;if(sorte)tela.append(E('div',{className:'fim7 '+(bom?'vit':'der'),textContent:nuvem.mestre?`${x.jn} ${venceu?'passou':'falhou'}!`:venceu?'Você passou!':'Você falhou!'}));tela.append(E('p',{textContent:x.texto}),E('button',{textContent:'Continuar',onclick:sai}));boom('#ffffff');beep(!sorte||venceu?880:200,.4);return}
 if(empate)tela.append(E('h2',{textContent:'Empate! Rolem de novo'}));
 if(posso)tela.append(E('button',{textContent:'Rolar!',async onclick(){this.disabled=true;segura=true;const faces=sorte?(nuvem.mestre?6:x.dj):x.dj,num=mesaD.children[nuvem.mestre?1:0].firstChild;
-try{const r=await ok(db.rpc('rolar_teste',{d:x.id}));let i=0;const[y]=await ok(db.from('duelos').select().eq('id',x.id));(function gira(){num.textContent=d(faces);if(sorte)mesaD.children[nuvem.mestre?0:1].firstChild.textContent=d(6);beep(220+i*30,.04);if(i++<12)return setTimeout(gira,60+i*6);num.textContent=r;mesaD.children[0].firstChild.textContent=y.rj;if(sorte)mesaD.children[1].firstChild.textContent=y.rm;boom('#ffffff');setTimeout(()=>{segura=false;visto7='';nuvem.duelo()},2000)})()}catch(e){segura=false;numero(e.message,'#ff6b5e');this.disabled=false}}}));
+try{const r=await ok(db.rpc('rolar_teste',{d:x.id}));let i=0;const[y]=await ok(db.from('duelos').select().eq('id',x.id));(function gira(){num.textContent=d(faces);if(sorte)mesaD.children[nuvem.mestre?0:1].firstChild.textContent=d(6);beep(220+i*30,.04);if(i++<12)return setTimeout(gira,60+i*6);num.textContent=r;mesaD.children[0].firstChild.textContent=y.rj;if(sorte)mesaD.children[1].firstChild.textContent=y.rm;boom('#ffffff');setTimeout(()=>{segura=false;visto7='';nuvem.duelo()},4500)})()}catch(e){segura=false;numero(e.message,'#ff6b5e');this.disabled=false}}}));
 else tela.append(E('div',{className:'lua'}),E('p',{textContent:'Esperando '+(nuvem.mestre?'o jogador':'o mestre')+'…'}));
 if(nuvem.mestre)tela.append(E('button',{textContent:'Cancelar',onclick:async()=>{await db.from('duelos').update({feito:true,texto:'Teste cancelado.'}).eq('id',x.id);sai()}}))};
 nuvem.duelo();
@@ -784,6 +821,7 @@ const salvaEq=E('button',{textContent:'Salvar equipe',onclick(){const n=nomeEq.v
 const bloco=E('details',{ontoggle(){if(bloco.open){monta();listaEq()}}},eq,nomeEq,salvaEq,E('summary',{textContent:'Combate em equipes'}),lista,E('label',{},'Dano do ataque ',dn),E('button',{textContent:'Iniciar combate',onclick(){const parts=mesa.lista.filter(k=>sels.get(k)?.value&&vivo(k)).map(k=>({k,l:sels.get(k).value,cen:$('cen').value}));
 if(!parts.some(p=>p.l==='a')||!parts.some(p=>p.l==='b'))return numero('Monte os dois lados','#ffc83d');chama('criar_combate',{s:nuvem.sala,parts,dano:+dn.value})}}));$('pedir').prepend(bloco)}
 let fechado=0,marca8='',antes8={};const volta=E('button',{id:'volta',textContent:'⚔️ Voltar ao combate',hidden:true,onclick(){fechado=0;marca8='';combate()}});document.body.append(volta);
+// --- COMBATE EM EQUIPES: desenha turnos; o banco (revelar) resolve ---
 async function combate(){const[x]=await ok(db.from('combates').select().eq('sala',nuvem.sala).eq('feito',false).order('id',{ascending:false}).limit(1));
 if(!x){$('combate')?.remove();volta.hidden=true;return}if(fechado===x.id){volta.hidden=false;return}volta.hidden=true;
 const s=x.estado,ps=s.ps,p=ps[s.vez],pend=s.pend,minha=p.m?nuvem.mestre:p.dono===nuvem.eu,m=JSON.stringify(s);if(m===marca8&&$('combate'))return;marca8=m;
@@ -811,6 +849,7 @@ for(const[k,t]of[['alv','Máximo de alvos'],['cx','Mana extra por alvo']]){const
 combate();
 // ===== HUD, arena e reconexão =====
 const spriteDe=k=>{const f=k?abrir(k):{};return f.sprite??(f.monstro||!k?monstro(f.nome):0)};
+// --- ARENA: monta cenário e posições; 'meu' = lado de quem vê (fica à esquerda) ---
 function palco(cen,lista,meu){if(meu==='b')lista=lista.map(o=>({...o,l:o.l==='a'?'b':'a'}));const XY=[[25,62],[11,71],[32,80],[16,90]],n={a:0,b:0},bs=[],cena=E('div',{className:'cena'}),leg={a:E('div'),b:E('div')};cena.style.backgroundImage=`url(arena_${cen==='floresta'?'floresta':'caverna'}.jpg)`;
 for(const o of lista){const i=n[o.l]++,[x,y]=XY[i%4],b=boneco(o.s,o.l==='b'),a=E('div',{className:'ator'},b.el);a.style.cssText=`left:${o.l==='a'?x+(i>3?12:0):100-x-(i>3?12:0)}%;top:${y}%;z-index:${i+1}`;cena.append(a);bs.push(b);
 const f=E('i');f.style.width=o.pct+'%';leg[o.l].append(E('div',{className:'mini'+(o.vez?' vez':'')},E('b',{textContent:o.n}),E('span',{},f)))}
@@ -822,6 +861,7 @@ const escolhas=()=>esc.replaceChildren(...['Cavaleiro','Orc','Demônio','Sangue'
 const t12=trocar;trocar=k=>{t12(k);escolhas()};escolhas();
 // quantos personagens a folha de sprites tem (4 linhas de 56px cada)
 {const im=new Image();im.onload=()=>{NS=Math.max(1,Math.floor(im.naturalHeight/224));escolhas()};im.src='sprites.png'}
+// --- HUD: reorganiza a página em topo, centro e rodapé (celular) ou 3 colunas (PC) ---
 nuvem.hud=()=>{
 const main=document.querySelector('main'),navs=[...document.querySelectorAll('nav button')],telas12=[...document.querySelectorAll('.tab')];telas12[4].id='bat';
 Object.assign(P,{n_ficha:'M6 3h13v4h-2v11l-3 3H4v-4h3V3zM10 8h5M10 12h5',n_batalha:'M4 4l12 12M20 4L8 16M5 15l4 4M19 15l-4 4M4 20l3-3M20 20l-3-3',n_dados:'M12 2l9 5v10l-9 5-9-5V7zM12 7l5 9H7z',n_chat:'M3 4h18v12H11l-6 5v-5H3zM8 10h1M12 10h1M16 10h1',n_engr:'M10 3h4v3l3-1 2 3-2 2v4l2 2-2 3-3-1v3h-4v-3l-3 1-2-3 2-2v-4L5 8l2-3 3 1zM10 10h4v4h-4z'});
@@ -858,6 +898,7 @@ const ajusta=()=>{const v=window.visualViewport;document.documentElement.style.s
 window.visualViewport?.addEventListener('resize',ajusta);window.visualViewport?.addEventListener('scroll',ajusta);ajusta();
 // um canal só, religado ao voltar para a aba
 let ultimo=0;
+// --- TEMPO REAL: um canal por sala; reconectar() ao voltar para a aba ---
 let canal=null,ligando=false,religar=0;
 async function ligar(){if(ligando)return;ligando=true;try{clearTimeout(religar);if(canal){const c=canal;canal=null;await db.removeChannel?.(c)}
 const f=(table,fn)=>[{event:'*',schema:'public',table,filter:'sala=eq.'+nuvem.sala},fn];
