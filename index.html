@@ -304,6 +304,8 @@ body.jog #edit{display:none!important}
 #mural{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg);padding:calc(1rem + env(safe-area-inset-top,0px)) 1rem 2rem}#mural>*{display:block;width:100%;max-width:32rem;margin:.4rem auto}#mural p{white-space:pre-wrap;overflow-wrap:anywhere}
 body.assistindo{overflow:auto;height:auto}body.assistindo main>*{display:block;width:100%;margin:.5rem 0}#ver{max-height:45vh;overflow-y:auto}
 #temp{white-space:pre-wrap;color:var(--gold)}
+/* coluna esquerda no PC: estica até a linha da grade (e não além), para a rolagem funcionar */
+@media(min-width:900px){.hud main{align-items:stretch!important}.hud #centro{align-self:stretch!important;height:100%;min-height:0;max-height:100%;overflow-y:auto!important;overscroll-behavior:contain}#centro>*{flex-shrink:0}}
 </style></head><body><div id="porta"><h1>Mesa de RPG</h1><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div><button id="conv">Entrar como convidado</button></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button><button id="olhar">Assistir</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button><button id="sairjogo">Trocar de conta</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
@@ -498,7 +500,7 @@ function draw(){const max=Math.max(1,+x.value||1),v=Math.max(0,Math.min(max,+c.v
 ch.style.transitionDelay=hit?'.4s':'0s';fl.style.width=ch.style.width=pct+'%';fl.style.background=color(pct);
 if(changed&&!calm)bar.animate(hit?[{transform:'translateX(-8px) scaleY(1.4)',filter:'brightness(3)'},{transform:'translateX(7px)'},{transform:'translateX(-4px)'},{transform:'none'}]:[{filter:'brightness(1.8)',transform:'scaleY(1.2)'},{transform:'none'}],{duration:350})}
 function set(v){c.value=Math.max(0,Math.min(+x.value||1,v));data[k+'c']=c.value;save();draw()}
-c.onchange=()=>set(+c.value||0);x.onchange=()=>set(+x.value||0);draw();
+c.onchange=()=>set(+c.value||0);x.onchange=e=>set(+(e.isTrusted?x:c).value||0); // isTrusted: atualizações automáticas NUNCA enchem a vida/manadraw();
 return{add:d=>set((+c.value||0)+d),full:()=>set(+x.value||1)}}
 const vida=vital('hp',p=>p>50?'#69d678':p>25?'#e8cd55':'#e45850'),mana=vital('mp',()=>'#4aa8ff');
 $('dmg').onclick=()=>{vida.add(-last);beep(90,.2)};
@@ -805,7 +807,7 @@ cartoes.prepend(E('div',{className:'carta'},E('b',{textContent:'⏳ Proposta do 
 const bib0=mostraBib;mostraBib=()=>{bib0();if(nuvem.mestre)[...$('bib').children].forEach((el,i)=>el.append(E('button',{textContent:'Apagar',onclick(){bib.splice(i,1);grava('biblioteca',bib);publica();mostraBib()}})))};
 // atalhos do mestre e cores de raridade
 const extra0=nuvem.extra;const atalhos=()=>{const ir=i=>()=>{document.querySelectorAll('nav button')[i].click();document.querySelector('nav').scrollIntoView({behavior:'smooth'})};
-$('cartas').before(E('div',{className:'row'},...[['Itens',1],['Habilidades',2],['Batalha',4],['Biblioteca',5]].map(([t,i])=>E('button',{textContent:t,onclick:ir(i)}))));
+
 $('cartas').after(E('details',{},E('summary',{textContent:'Cores de raridade'}),...Object.entries(NOME).map(([k,t])=>E('label',{},t+' ',E('input',{type:'color',value:cores()[k],onchange(){grava('raridades',{...cores(),[k]:this.value});itens()}})))))};
 if(nuvem.mestre)setTimeout(function espera(){$('cartas')?atalhos():setTimeout(espera,200)});
 const atual0=nuvem.atualiza;nuvem.atualiza=k=>{if(k==='raridades'||k==='itcat')itens();else{atual0(k);if(k===mesa.ativa&&!document.activeElement.matches('input,textarea,select'))habs()}};
@@ -915,7 +917,7 @@ const vitais=()=>{for(const c of['hpc','hpx','mpc','mpx']){const e=$(c);if(docum
 const alerta=()=>{const p=(+$('hpc').value||0)/(+$('hpx').value||1);$('hpb').classList.toggle('baixa',p<=.3);$('hpb').classList.toggle('critica',p<=.15)};
 const at0=nuvem.atualiza;nuvem.atualiza=k=>{at0(k);if(k===mesa.ativa)vitais()};
 const trk=trocar;trocar=k=>{trk(k);alerta()};$('hpc').addEventListener('change',alerta);alerta();
-setInterval(async()=>{if(document.hidden)return;const{data:l}=await db.from('docs').select().eq('sala',nuvem.sala);(l||[]).forEach(r=>{if(recebe(r))nuvem.atualiza(r.chave)})},5000);
+setInterval(async()=>{if(document.hidden)return;const{data:l}=await db.from('docs').select().eq('sala',nuvem.sala);(l||[]).forEach(r=>{if(recebe(r))nuvem.atualiza(r.chave)})},3000);
 nuvem.meuNome=nuvem.mestre?'Mestre':nomeDe(mesa.ativa);
 // --- CRIADOR DE HABILIDADES POR BLOCOS (quando, em quem, o quê) e ficha temporária ---
 TIPOS.combo='🧩 Combinada';
@@ -947,6 +949,11 @@ menu.insertBefore(E('button',{textContent:'Feedbacks',onclick:mural}),menu.child
 if(nuvem.mestre){const lista=E('div'),ver=async()=>{const m=await ok(db.from('membros').select().eq('sala',nuvem.sala));const esp=m.filter(x=>x.espectador);
 lista.replaceChildren(...(esp.length?esp.map(x=>{const s=E('select',{ariaLabel:'Ficha'},...mesa.lista.filter(k=>!abrir(k).monstro).map(k=>new Option(nomeDe(k),k)));return E('div',{className:'row'},E('b',{textContent:x.nome}),s,E('button',{textContent:x.proposta?'Propor outra':'Propor ficha',async onclick(){await ok(db.rpc('propor_ficha',{s:nuvem.sala,u:x.uid,k:s.value}));numero('Proposta enviada','#69d678');ver()}}))}):[E('p',{textContent:'Ninguém assistindo.'})]))};
 const bloco=E('details',{ontoggle(){if(bloco.open)ver()}},E('summary',{textContent:'Espectadores'}),lista,E('p',{textContent:'Quem aceitar passa a ser dono da ficha.'}));menu.append(bloco)}
+// --- TEMPO REAL: redesenha a ficha na hora; só espera se a pessoa estiver digitando NA PRÓPRIA FICHA ---
+let pendente=false;const digitando=()=>{const e=document.activeElement;return!!e&&e.matches('input:not([type=checkbox]),textarea')&&!!e.closest('.tab,#vit')};
+const redesenha=()=>{if(digitando()){pendente=true;return}pendente=false;trocar(mesa.ativa)};
+const vivo0=nuvem.atualiza;nuvem.atualiza=k=>{vivo0(k);if(k===mesa.ativa)redesenha();nuvem.painel?.()};
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pendente)redesenha()},50));
 document.body.classList.add('hud');vista('ficha');if(largo)conversa();matchMedia('(min-width:900px)').addEventListener('change',()=>location.reload());
 mini();
 };
