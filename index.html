@@ -136,7 +136,7 @@ body.jog #espera{display:block}#espera{display:none}
 body:not(.jog) #espera{display:none}
 /* treino removido */
 #bat>.tab-treino,#pedir~*:not(#espera),#pedir>h3:last-of-type{display:none!important}
-.mini-spr{width:80px!important;height:64px!important;margin:0 auto!important;background:url(sprites.png) 0 0/896px auto no-repeat!important;image-rendering:pixelated}
+.mini-spr{width:80px!important;height:64px!important;margin:0 auto!important;background-image:url(sprites.png)!important;background-size:896px auto!important;background-repeat:no-repeat!important;image-rendering:pixelated}
 #spr12{flex-wrap:nowrap}#spr12 button{flex:1;min-width:0;padding:0;overflow:hidden;display:flex;justify-content:center;align-items:flex-end}
 #voltar{display:none;width:100%;margin-bottom:.4rem}body[data-v=tela] #voltar{display:block}
 @media(max-width:899px){.hud #chat:not([hidden]){display:flex!important;flex-direction:column;top:var(--vt,0px);bottom:auto;height:var(--vh,100dvh);max-height:none;z-index:30;margin:0 auto;padding:calc(.4rem + env(safe-area-inset-top,0px)) .5rem .5rem!important}
@@ -315,8 +315,8 @@ body.assistindo{overflow:auto;height:auto}body.assistindo main>*{display:block;w
 }
 /* ===== monstros, vez, dados coloridos, condições e acabamento ===== */
 .spr.mon{width:64px!important;height:64px!important;left:-32px!important;top:-66px!important;background:url(monstros.png) 0 0/640px 512px no-repeat!important;transform-origin:50% 100%;animation:respira 1.6s ease-in-out infinite}
-@keyframes respira{50%{transform:scaleY(.94)}}.spr.mon.a1{animation:golpe .5s}@keyframes golpe{50%{transform:translateX(34px) scale(1.15)}}
-.spr.mon.a2{animation:ferido .5s}@keyframes ferido{25%,75%{filter:brightness(3);transform:translateX(-8px)}}.spr.mon.a3{animation:cai .7s forwards}@keyframes cai{to{transform:scaleY(.15);opacity:.35}}
+@keyframes respira{50%{transform:scaleY(.94)}}.spr.mon.a1{animation:golpe .5s}@keyframes golpe{50%{transform:translateX(var(--d,34px)) scale(1.15)}}
+.spr.mon.a2{animation:ferido .5s}@keyframes ferido{20%,60%{filter:sepia(1) saturate(9) hue-rotate(-50deg) brightness(1.2);transform:translateX(-9px)}40%,80%{filter:none;transform:translateX(9px)}}.spr.mon.a3{animation:cai .7s forwards}@keyframes cai{to{transform:scaleY(.15);opacity:.35}}
 .mini-mon{display:block;width:48px;height:48px;background:url(monstros.png) 0 0/1000% 800%;image-rendering:pixelated}#spr12{max-height:15rem;overflow-y:auto}
 .ator.vez .spr{filter:drop-shadow(2px 0 0 #ffd24a) drop-shadow(-2px 0 0 #ffd24a) drop-shadow(0 2px 0 #ffd24a) drop-shadow(0 -2px 0 #ffd24a)}
 .dadinho{position:absolute;z-index:9;transform:translateX(-50%);min-width:2.4rem;padding:.55rem .3rem;text-align:center;color:#fff;text-shadow:0 1px 2px #000;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);animation:fim .4s}
@@ -324,7 +324,7 @@ body.assistindo{overflow:auto;height:auto}body.assistindo main>*{display:block;w
 .itp{display:inline-block;background:url(itens1bit.png) 0 0/1600% 100%;image-rendering:pixelated}
 .apaga{display:inline-block;float:right;min-width:2rem;text-align:center;border:1px solid #e45850;color:#e45850;border-radius:.4rem;padding:0 .3rem;cursor:pointer}
 button{transition:transform .12s,filter .12s}button:hover:not(:disabled){filter:brightness(1.25)}button:active:not(:disabled){transform:scale(.95)}
-</style></head><body><div id="porta"><h1>Mesa de RPG</h1><p id="versao">versão 27/12-c</p><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div><button id="conv">Entrar como convidado</button></div>
+</style></head><body><div id="porta"><h1>Mesa de RPG</h1><p id="versao">versão 27/12-d</p><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div><button id="conv">Entrar como convidado</button></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button><button id="olhar">Assistir</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button><button id="sairjogo">Trocar de conta</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
 <details><summary>Salvar ou apagar ficha</summary><div class="row"><button id="salvar">Salvar ficha</button><button id="apagar">Apagar ficha</button></div><textarea id="codigo" aria-label="Código da ficha" placeholder="Código de backup da ficha" style="min-height:4rem"></textarea><div class="row"><button id="carregar">Carregar código</button></div><p id="aviso" aria-live="polite"></p></details>
@@ -658,7 +658,9 @@ const ACOES={atacar:'⚔️ Atacar',defender:'🛡️ Defender',desviar:'💨 De
 const monstro=n=>1+[...(n||'Mestre')].reduce((a,c)=>a+c.charCodeAt(0),0)%3;
 // --- anima um personagem de sprites.png. Q = quadros por linha ---
 function boneco(c,flip){
-if(c>=100){const e=E('div',{className:'spr mon'}),s=E('div',{},e);e.style.backgroundPosition=`${(c-100)%10/9*100}% ${((c-100)/10|0)/7*100}%`;if(flip)s.style.transform='scaleX(-1)';
+if(c>=100){const e=E('div',{className:'spr mon'}),s=E('div',{},e);e.style.backgroundPosition=`${(c-100)%10/9*100}% ${((c-100)/10|0)/7*100}%`;
+// monstros desenhados olhando para a DIREITA; todos os outros olham para a esquerda no arquivo
+const espelha=[15,23,59,67,75,79].includes(c-99)?!!flip:!flip;if(espelha)s.style.transform='scaleX(-1)';e.style.setProperty('--d',((flip?-1:1)*(espelha?-1:1)*34)+'px');
 return{el:s,e,toca(a){e.classList.remove('a1','a2','a3');void e.offsetWidth;if(a)e.classList.add('a'+a)}}}c=(+c||0)%NS;const e=E('div',{className:'spr'}),s=E('div',{},e);if(flip)s.style.transform='scaleX(-1)';let t;
 const toca=(a,loop=true)=>{clearInterval(t);const r=c*4+a;let f=0;const pinta=()=>e.style.backgroundPosition=`-${f*LADO}px -${r*LADO}px`;pinta();
 t=setInterval(()=>{if(!e.isConnected&&f>0)return clearInterval(t);if(++f>=Q[r]){if(!loop){clearInterval(t);if(a!==3)toca(0);return}f=0}pinta()},110)};toca(0);return{el:s,e,toca}}
@@ -880,7 +882,7 @@ if(!x){$('combate')?.remove();volta.hidden=true;return}if(fechado===x.id){volta.
 const s=x.estado,ps=s.ps,p=ps[s.vez],pend=s.pend,minha=p.m?nuvem.mestre:p.dono===nuvem.eu,m=JSON.stringify(s);if(m===marca8&&$('combate'))return;marca8=m;
 const tela=$('combate')||document.body.appendChild(E('div',{id:'combate'}));
 const pl=palco(s.cen,ps.map((o,i)=>({l:o.l,s:o.s??monstro(o.n),n:o.n+(o.postura?' · '+o.postura:''),pct:pctDe(o.k,o.st),vez:i===s.vez,cor:o.cor,fx:o.fx,dado:(s.dados||[]).filter(q=>q.i===i).map(q=>q.v).join(' · ')||null})),(ps.find(o=>o.dono===nuvem.eu&&(!nuvem.mestre||o.m))||{}).l);
-const ordem=ps.map((o,i)=>i);ordem.forEach((i,j)=>{const o=ps[i],b=pl.bs[j],c=x.id+':'+i,r={bem:0,ferido:1,morrendo:2,morto:3};if(o.st==='morto')b.toca(3,false);else if(r[o.st]>r[antes8[c]])b.toca(2,false);antes8[c]=o.st});
+const ordem=ps.map((o,i)=>i);ordem.forEach((i,j)=>{const o=ps[i],b=pl.bs[j],c=x.id+':'+i,r={bem:0,ferido:1,morrendo:2,morto:3};if(o.st==='morto')b.toca(3,false);else if(r[o.st]>r[antes8[c]]||(s.ult||'').includes(o.n+' levou'))b.toca(2,false);antes8[c]=o.st});
 const corpo=E('div');tela.replaceChildren(E('h2',{textContent:`Vez de ${p.n}${s.restam>1?' (2 ações)':''}`}),pl.el,E('p',{textContent:s.ult||''}),corpo);
 if(pend){corpo.append(E('p',{textContent:`${p.n} escolheu: ${pend.acao}`+(pend.alvos.length?' em '+pend.alvos.map(i=>ps[i].n).join(', '):'')}),nuvem.mestre?E('div',{className:'row'},E('button',{textContent:'🎭 Revelar!',onclick:async()=>{await chama('revelar',{c:x.id});boom('#ffffff')}}),E('button',{textContent:'Refazer escolha',onclick:()=>chama('refazer',{c:x.id})})):E('p',{textContent:'Esperando o mestre revelar…'}))}
 else if(minha){const f=abrir(p.k),habv=[0,1,2].filter(i=>f['habs'+i]&&f['tipo'+i]&&!f['tipo'+i].startsWith('p'));
@@ -969,7 +971,7 @@ const linhas=ef.map(e=>`${e.n}: ${OQUE[e.o]||e.o}${e.m&&e.o==='modificar'?' '+e.
 for(const a of['For','Des','Con','Sab','Int','Car']){const ms=ef.filter(e=>e.o==='modificar'&&['todos',a].includes(e.at||'todos')).map(e=>e.m);if(!ms.length)continue;const base=+data[a]||0,x=Math.max(1,...ms.filter(m=>m[0]==='x').map(m=>+m.slice(1))),s=ms.filter(m=>m[0]!=='x').reduce((t,m)=>t+ +m,0);linhas.push(`${a}: ${base} → ${base*x+s}`)}
 atual.className=linhas.length?'carta':'';atual.textContent=linhas.join('\n')};
 const at7=nuvem.atualiza;nuvem.atualiza=k=>{at7(k);if(k===mesa.ativa)temporaria()};const tk7=trocar;trocar=k=>{tk7(k);temporaria()};temporaria();
-menu.insertBefore(E('button',{textContent:'Feedbacks',onclick:mural}),menu.children[1]);menu.append(E('p',{textContent:'versão 27/12-c'}));
+menu.insertBefore(E('button',{textContent:'Feedbacks',onclick:mural}),menu.children[1]);menu.append(E('p',{textContent:'versão 27/12-d'}));
 if(nuvem.mestre){const lista=E('div'),ver=async()=>{const m=await ok(db.from('membros').select().eq('sala',nuvem.sala));const esp=m.filter(x=>x.espectador);
 lista.replaceChildren(...(esp.length?esp.map(x=>{const s=E('select',{ariaLabel:'Ficha'},...mesa.lista.filter(k=>!abrir(k).monstro).map(k=>new Option(nomeDe(k),k)));return E('div',{className:'row'},E('b',{textContent:x.nome}),s,E('button',{textContent:x.proposta?'Propor outra':'Propor ficha',async onclick(){await ok(db.rpc('propor_ficha',{s:nuvem.sala,u:x.uid,k:s.value}));numero('Proposta enviada','#69d678');ver()}}))}):[E('p',{textContent:'Ninguém assistindo.'})]))};
 const bloco=E('details',{ontoggle(){if(bloco.open)ver()}},E('summary',{textContent:'Espectadores'}),lista,E('p',{textContent:'Quem aceitar passa a ser dono da ficha.'}));menu.append(bloco)}
