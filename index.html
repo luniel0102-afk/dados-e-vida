@@ -14,7 +14,7 @@ Imagens: sprites.png (8 colunas; 4 linhas por personagem: parado, ataque, dano, 
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dados e Vida</title>
-<meta name="claude:search" content="Mesa de RPG de fantasia sombria com fichas, rolagens de dados, batalha em equipes, personagens do Mestre com controle manual ou IA e interface responsiva.">
+<meta name="claude:search" content="Rolador de dados de RPG com ficha de personagem e barras de vida e mana animadas. Escolha d4 a d100, role com animação e use o resultado como dano ou cura. Visual de mesa de jogo em roxo com um dado grande que quica.">
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;--bg:#f1edf9;--ink:#261a3d;--mut:#6d6188;--panel:#fff;--die:#7452d6;--gold:#c98a00;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -324,135 +324,7 @@ body.assistindo{overflow:auto;height:auto}body.assistindo main>*{display:block;w
 .itp{display:inline-block;background:url(itens1bit.png) 0 0/1600% 100%;image-rendering:pixelated}
 .apaga{display:inline-block;float:right;min-width:2rem;text-align:center;border:1px solid #e45850;color:#e45850;border-radius:.4rem;padding:0 .3rem;cursor:pointer}
 button{transition:transform .12s,filter .12s}button:hover:not(:disabled){filter:brightness(1.25)}button:active:not(:disabled){transform:scale(.95)}
-
-/* ===== Acabamento visual · Edição Nocturna ===== */
-:root,:root[data-theme=dark],:root[data-theme=light]{
-  --bg:#080a12;--panel:#111522;--ink:#f2f0ea;--mut:#a6adbd;
-  --gold:#d6b66f;--die:#8174cc;--accent:#9b8ae7;--line:rgba(211,190,137,.34);
-  color-scheme:dark;
-}
-html{background:#080a12;scroll-behavior:smooth}
-body{font:500 15px/1.48 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;color:var(--ink)!important;
-  background:#080a12 url("fundo_mesa.png") center center/cover fixed no-repeat!important;}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(4,5,10,.12),rgba(4,5,10,.38));}
-h1,h2,h3,summary,nav button,#barra button{font-family:"Jersey 10",ui-sans-serif,system-ui,sans-serif;letter-spacing:.025em}
-h1{font-size:clamp(2.6rem,7vw,4rem);color:#f2e4c3;text-shadow:0 3px 22px #8d79d655;margin:.2rem 0 .7rem}
-h2{font-size:clamp(1.8rem,4vw,2.4rem);color:#f3e8cf}
-h3{color:#e5cf9d}
-main{max-width:36rem}
-section,.carta,#chat,#roll,#minilog,#gm{background:rgba(13,16,27,.94)!important;border:1px solid var(--line)!important;border-radius:15px!important;border-image:none!important;box-shadow:0 12px 32px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.035);}
-section{padding:.85rem;margin-bottom:.75rem}
-.carta{padding:.8rem;margin:.55rem 0}
-#vit{border-color:rgba(150,167,219,.48)!important;background:linear-gradient(135deg,rgba(22,29,46,.97),rgba(13,17,29,.96))!important}
-#bat,#pedir{border-color:rgba(202,165,102,.54)!important}
-button{font:600 14px/1.2 Inter,ui-sans-serif,system-ui,sans-serif!important;letter-spacing:.01em;min-height:42px;min-width:42px;padding:.58rem .85rem!important;
-  color:#eeeaf5!important;background:linear-gradient(180deg,#242b3d,#171d2b)!important;border:1px solid rgba(190,176,143,.48)!important;border-radius:10px!important;border-image:none!important;
-  box-shadow:0 3px 9px #0004,inset 0 1px #ffffff0c;transition:transform .15s ease,background .15s ease,border-color .15s ease,filter .15s ease;}
-button:hover:not(:disabled){filter:brightness(1.16);border-color:rgba(222,195,127,.82)!important;}
-button:active:not(:disabled){transform:translateY(1px) scale(.985)}
-button[aria-pressed=true]{background:linear-gradient(180deg,#8575c9,#5e5299)!important;border-color:#b9a9f0!important;color:white!important;filter:none}
-button:disabled{opacity:.42;cursor:not-allowed}
-input,select,textarea{font:500 15px/1.4 Inter,ui-sans-serif,system-ui,sans-serif!important;color:var(--ink)!important;background:rgba(5,8,15,.86)!important;
-  border:1px solid rgba(164,174,200,.32)!important;border-radius:9px!important;box-shadow:inset 0 2px 7px #0004;min-height:42px;padding:.55rem .7rem!important;}
-input:focus,select:focus,textarea:focus{outline:2px solid rgba(157,140,226,.65)!important;outline-offset:1px}
-input::placeholder,textarea::placeholder{color:#828b9d!important;opacity:1}
-textarea{line-height:1.5}
-label{color:#d1d2dc}
-p{color:var(--mut)}
-.row{gap:.5rem;margin:.55rem 0}
-.row>*{min-width:0}
-nav{gap:.42rem;margin:.55rem 0}
-nav button{font-size:1.15rem!important;letter-spacing:.02em}
-.hud nav button{font-size:1rem!important;padding:.52rem .35rem!important}
-#barra{gap:.45rem}
-#barra button{border-radius:12px!important;background:rgba(18,23,37,.96)!important;border:1px solid var(--line)!important}
-#barra button[aria-pressed=true]{background:linear-gradient(180deg,#8273c2,#51477f)!important}
-#barra .ic{stroke:#e5dfcd}
-#centro{scrollbar-color:#514b6d transparent;scrollbar-width:thin}
-#chat,#roll{background:rgba(13,17,29,.98)!important;border:1px solid rgba(203,177,119,.48)!important;border-radius:17px!important;box-shadow:0 16px 48px #0009}
-#chat{padding:.75rem!important}
-#roll{padding:1rem!important}
-#linhas{scrollbar-color:#55506c transparent;scrollbar-width:thin}
-#chatfab,#fab{background:linear-gradient(145deg,#8c7bd1,#4d487f)!important;border:1px solid #c4b1ef!important;box-shadow:0 8px 24px #0008}
-#die{background:linear-gradient(145deg,#9d8be2,#5b4e9a)!important;box-shadow:0 12px 32px #0008,0 0 32px #8a78d244;border:1px solid #cbbcff!important}
-#stage{height:clamp(8rem,22dvh,11rem)}
-#msg{color:#e2d8bd;min-height:2.4rem}
-.dice-tip{color:#bac0cf;text-align:center;font-size:.88rem;margin:.1rem 0 .4rem}
-#dice button[aria-pressed=true]{background:linear-gradient(145deg,#8c7bd1,#4d487f)!important}
-#bonusLabel{display:flex;align-items:center;gap:.4rem}
-#bonusLabel[hidden],#fixoMestre[hidden]{display:none!important}
-#fixoMestre{padding:.55rem;border:1px dashed rgba(214,182,111,.5);border-radius:10px;background:#d6b66f0b}
-#fixoMestre label{display:flex;align-items:center;gap:.45rem}
-#fixoMestre input{width:6rem}
-#porta,#arena,#combate,#mural{background:rgba(5,7,13,.86)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#porta{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.5rem;}
-#porta>*{width:min(100%,28rem);max-width:28rem}
-#porta input{margin:.35rem 0}
-#porta button{width:100%}
-#porta .row button{flex:1}
-#gm{background:rgba(14,18,30,.96)!important}
-#codigao{color:#e2c98d;text-shadow:0 0 18px #d6b66f33}
-#cartas button{background:rgba(22,28,44,.95)!important;border:1px solid rgba(173,184,213,.25)!important;border-radius:10px!important}
-#cartas i{background:#070a12;border:1px solid #ffffff16;height:7px}
-#cartas i b{border-radius:8px}
-.arena12{max-width:48rem;border:1px solid rgba(214,182,111,.58)!important;border-radius:15px!important;overflow:hidden;background:rgba(8,10,17,.92);box-shadow:0 16px 45px #0009}
-.faixa{min-height:2.2rem}
-.cena{border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
-.leg{padding:.6rem .8rem;gap:.8rem}
-.leg .mini{padding:.3rem .5rem;background:#ffffff08;border-radius:8px}
-.mini span{height:7px!important;border:0!important;border-radius:10px;background:#05070e!important;overflow:hidden}
-.mini i{border-radius:10px;background:linear-gradient(90deg,#c5a66e,#f0d49a)!important}
-.mini.vez b{color:#f0d394!important}
-#combate{padding:calc(1rem + env(safe-area-inset-top,0px)) .75rem calc(2rem + env(safe-area-inset-bottom,0px))!important;}
-#combate>h2{margin:.15rem auto .8rem;max-width:48rem}
-#combate>p{max-width:48rem;margin:.7rem auto}
-#combate .row{justify-content:center}
-#combate .carta{max-width:48rem!important;margin:1rem auto!important}
-#combate input{width:100%;min-width:0}
-#volta{top:calc(.6rem + env(safe-area-inset-top,0px));right:.65rem;background:rgba(28,33,50,.97)!important}
-.ia-panel{width:min(100%,48rem);margin:.65rem auto .85rem;padding:.75rem;border:1px solid rgba(155,138,231,.42);border-radius:13px;background:linear-gradient(135deg,rgba(37,33,62,.88),rgba(16,20,33,.95));text-align:left;box-shadow:0 8px 22px #0004}
-.ia-panel>b{display:block;color:#e8d5a7;font-size:.95rem;margin-bottom:.2rem}
-.ia-panel>p{font-size:.82rem;text-align:left;margin:.15rem 0 .55rem}
-.ia-item{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.38rem .45rem;border-top:1px solid #ffffff12;color:#e8e5ee}
-.ia-item select{width:min(10rem,48%);flex:0 0 auto;min-height:38px;padding:.35rem .55rem!important}
-.ia-thinking{padding:.85rem;border:1px solid #9b8ae755;border-radius:10px;background:#8174cc12;color:#e1d7ff!important}
-#combate .ia-item input{width:auto}
-#combate button{max-width:100%}
-#arena{padding:calc(1rem + env(safe-area-inset-top,0px)) .75rem calc(2rem + env(safe-area-inset-bottom,0px))!important}
-#arena .cena{border-radius:12px;}
-#arena .d{background:linear-gradient(145deg,#8c7bd1,#51477f)!important;box-shadow:0 10px 28px #0008}
-.fim,.fim7{font-family:"Jersey 10",system-ui,sans-serif;text-shadow:0 3px 20px #000,0 0 20px currentColor}
-#aparencia{border-radius:12px}
-#aparencia summary{color:#e4d3ab}
-#aparencia label{color:#c9cddd}
-#temp{color:#e2cb96}
-#minilog{border:1px solid var(--line)!important;color:#e4d3ab}
-#spr12 button{background:#111827!important;border:1px solid #ffffff18!important;border-radius:9px!important}
-#spr12 button[aria-pressed=true]{border-color:#ddc17b!important;box-shadow:0 0 0 2px #ddc17b33}
-#selo{border:1px solid #ffc0ba;background:#a63846}
-#emos{background:#111522!important;border:1px solid var(--line)!important;border-radius:12px!important}
-#voltar{border-radius:10px!important}
-@media(min-width:900px){
-  .hud main{max-width:1500px;gap:.7rem 1rem}
-  #meio,#lado{min-width:0}
-  #meio>#bat{border-radius:15px!important}
-  .hud #chat{background:rgba(13,17,29,.98)!important}
-  #centro{padding:0 .35rem}
-}
-@media(max-width:599px){
-  body{background-position:center center!important;background-attachment:scroll!important}
-  #porta{padding:1rem .8rem}
-  #combate{padding-left:.5rem!important;padding-right:.5rem!important}
-  .ia-panel{padding:.6rem}
-  .ia-item{font-size:.9rem}
-  .ia-item select{font-size:14px!important;width:46%}
-  #roll{max-height:84dvh!important}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
-
-</style></head><body><div id="porta"><h1>Mesa de RPG</h1><p id="versao">versão 28/12 · Edição Nocturna</p><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div><button id="conv">Entrar como convidado</button></div>
+</style></head><body><div id="porta"><h1>Mesa de RPG</h1><p id="versao">versão 27/12-d</p><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div><button id="conv">Entrar como convidado</button></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button><button id="olhar">Assistir</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button><button id="sairjogo">Trocar de conta</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
 <details><summary>Salvar ou apagar ficha</summary><div class="row"><button id="salvar">Salvar ficha</button><button id="apagar">Apagar ficha</button></div><textarea id="codigo" aria-label="Código da ficha" placeholder="Código de backup da ficha" style="min-height:4rem"></textarea><div class="row"><button id="carregar">Carregar código</button></div><p id="aviso" aria-live="polite"></p></details>
@@ -478,11 +350,10 @@ nav button{font-size:1.15rem!important;letter-spacing:.02em}
 <button id="chatfab" aria-label="Chat">💬</button><section id="chat" hidden><div class="row"><button id="a_chat">Chat</button><button id="a_log">Histórico</button><button onclick="document.getElementById('chat').hidden=true" aria-label="Fechar">✕</button></div><div id="linhas"></div><div id="emos" hidden></div><div class="row" id="envio"><button id="emob" aria-label="Emotes">😀</button><input id="txt" maxlength="300" placeholder="Mensagem" aria-label="Mensagem"><button id="manda">Enviar</button></div><p style="font-size:.8rem">Emotes: arte de Feichtmeir</p></section>
 <button id="fab" aria-expanded="false">d20</button>
 <section id="roll" hidden>
-<p class="dice-tip">Escolha o tipo e a quantidade de dados. Valores fixos ficam disponíveis somente para o Mestre.</p><div id="stage"><button id="die" aria-label="Rolar dado">20</button></div>
+<div class="row"><input id="expr" placeholder="2d6+3" aria-label="Rolagem livre" style="width:9rem"><button id="livre">Rolar</button></div><div id="stage"><button id="die" aria-label="Rolar dado">20</button></div>
 <div id="msg" aria-live="polite">Toque no dado para rolar</div>
 <div class="row" id="dice"></div>
-<div class="row"><label>Quantidade <input id="n" type="number" min="1" max="20" value="1"></label><label id="bonusLabel">Bônus <input id="m" type="number" value="0"></label></div>
-<div class="row" id="fixoMestre" hidden><label>Valor fixo (Mestre) <input id="valorFixo" type="number" min="0" step="1" placeholder="Valor"></label><button id="aplicarFixo">Aplicar valor</button></div>
+<div class="row"><label>Quantos <input id="n" type="number" min="1" max="20" value="1"></label><label>Bônus <input id="m" type="number" value="0"></label></div>
 <div class="row"><button id="dmg" disabled>Usar como dano</button><button id="heal" disabled>Usar como cura</button><button id="spend" disabled>Gastar mana</button><button id="rest" disabled>Recuperar mana</button><button id="reset">Restaurar tudo</button></div></section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -593,9 +464,6 @@ function iniciar(){
 
 const $=id=>document.getElementById(id),die=$('die'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sides=20,hp=100,last=0,busy=false,ac;
-const bonusLabel=$('bonusLabel');
-if(!nuvem.mestre){bonusLabel.hidden=true;$('m').value='0'}else $('fixoMestre').hidden=false;
-$('aplicarFixo').onclick=()=>{if(!nuvem.mestre||busy)return;const raw=$('valorFixo').value,v=Number(raw);if(raw.trim()===''||!Number.isSafeInteger(v)||v<0){$('msg').textContent='Digite um número inteiro válido para aplicar.';return}last=v;die.textContent=String(v);$('msg').textContent=`Valor fixo definido pelo Mestre: ${v}`;lock(false);beep(660,.12)};
 for(const s of[4,6,8,10,12,20,100]){const b=document.createElement('button');b.textContent='d'+s;b.setAttribute('aria-pressed',s==20);
 b.onclick=()=>{if(busy)return;sides=s;die.textContent=s;[...$('dice').children].forEach(c=>c.setAttribute('aria-pressed',c==b))};$('dice').append(b)}
 function beep(f,d=.06){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.04,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
@@ -951,9 +819,8 @@ if(n)det.append(E('button',{textContent:'Apagar item',onclick(){poe({t:'',d:'',e
 // propostas de habilidade: o jogador sugere, o mestre edita e aprova
 const habs0=habs;habs=()=>{habs0();const p=data.proposta;
 if(nuvem.mestre)[...cartoes.children].forEach((el,i)=>{if(data['habs'+i])el.append(E('button',{textContent:'Apagar habilidade',onclick(){for(const k of['habs','tipo','val','turn','custo'])data[k+i]='';save();habs()}}))});
-const nm=E('input',{value:p?.n||'',placeholder:'Nome'}),ds=E('textarea',{value:p?.d||'',placeholder:'O que ela faz'}),tp=seletor(p?.t),vl=E('input',{value:p?.v||'',placeholder:'Valor em dados (ex.: 1d20 ou 2d6+1)'}),ct=nrm('Custo de mana (0 = sem custo)',p?.c),tu=nrm('Turnos, se for buff',p?.tu);
-if(!nuvem.mestre)[...tp.options].filter(o=>!['dano','cura'].includes(o.value)).forEach(o=>o.remove());
-const ler6=()=>{const o={n:nm.value.trim().replace(/:/g,''),d:ds.value.trim(),t:tp.value,v:vl.value.trim(),c:+ct.value||0,tu:+tu.value||0};if(!nuvem.mestre&&!/^\d{1,2}d\d+([+-]\d+)?$/i.test(o.v)){numero('Jogadores só podem propor valores em dados, ex.: 1d20 ou 2d6+1.','#ffc83d');return}if(!o.n||!o.d||!vale(o.v,o.t)){numero('Preencha nome, descrição e valor','#ffc83d');return}return o};
+const nm=E('input',{value:p?.n||'',placeholder:'Nome'}),ds=E('textarea',{value:p?.d||'',placeholder:'O que ela faz'}),tp=seletor(p?.t),vl=E('input',{value:p?.v||'',placeholder:'Valor (ex.: 1d20 ou 3)'}),ct=nrm('Custo de mana (0 = sem custo)',p?.c),tu=nrm('Turnos, se for buff',p?.tu);
+const ler6=()=>{const o={n:nm.value.trim().replace(/:/g,''),d:ds.value.trim(),t:tp.value,v:vl.value.trim(),c:+ct.value||0,tu:+tu.value||0};if(!nuvem.mestre&&!['buff','passiva','escudo'].includes(o.t)&&!/^\d{0,2}d\d+([+-]\d+)?$/i.test(o.v)){numero('Use um dado, ex.: 1d20','#ffc83d');return}if(!o.n||!o.d||!vale(o.v,o.t)){numero('Preencha nome, descrição e valor','#ffc83d');return}return o};
 const form=E('div',{className:'list'},nm,ds,tp,vl,ct,tu);
 if(!nuvem.mestre)cartoes.append(E('div',{className:'carta'},E('b',{textContent:p?'⏳ Aguardando o mestre':'Propor habilidade'}),form,E('button',{textContent:p?'Atualizar proposta':'Enviar ao mestre',onclick(){const o=ler6();if(!o)return;data.proposta=o;save();diz(`${nomeDe(mesa.ativa)} propôs a habilidade ${o.n}`,'log');habs()}})));
 else if(p){const vaga=E('select',{ariaLabel:'Vaga'},...[0,1,2].map(i=>new Option(`Vaga ${i+1}${data['habs'+i]?' (substituir)':''}`,i)));
@@ -1008,32 +875,16 @@ eq.onchange=()=>{const e=equipes().find(e=>e.n===eq.value);if(!e)return;monta();
 const salvaEq=E('button',{textContent:'Salvar equipe',onclick(){const n=nomeEq.value.trim();if(!n)return numero('Dê um nome','#ffc83d');grava('equipes',[...equipes().filter(e=>e.n!==n),{n,l:Object.fromEntries([...sels].filter(([,s])=>s.value).map(([k,s])=>[k,s.value]))}]);listaEq();numero('Equipe salva ✓','#69d678')}});
 const bloco=E('details',{ontoggle(){if(bloco.open){monta();listaEq()}}},eq,nomeEq,salvaEq,E('summary',{textContent:'Combate em equipes'}),lista,E('label',{},'Dano do ataque ',dn),E('button',{textContent:'Iniciar combate',onclick(){const parts=mesa.lista.filter(k=>sels.get(k)?.value&&vivo(k)).map(k=>({k,l:sels.get(k).value,cen:$('cen').value}));
 if(!parts.some(p=>p.l==='a')||!parts.some(p=>p.l==='b'))return numero('Monte os dois lados','#ffc83d');chama('criar_combate',{s:nuvem.sala,parts,dano:+dn.value})}}));$('pedir').prepend(bloco)}
-let fechado=0,marca8='',antes8={},iaExecutando=new Set();const volta=E('button',{id:'volta',textContent:'⚔️ Voltar ao combate',hidden:true,onclick(){fechado=0;marca8='';combate()}});document.body.append(volta);
-// IA simples e tática, executada pelo navegador do Mestre usando a mesma RPC segura da ação manual.
-async function executarIA(id,indice){const token=id+':'+indice;if(iaExecutando.has(token))return;iaExecutando.add(token);
-try{const[atual]=await ok(db.from('combates').select('estado,feito').eq('id',id).limit(1));if(!atual||atual.feito)return;const st=atual.estado||{},ator=st.ps?.[indice];if(st.vez!==indice||st.pend||ator?.dono!==nuvem.eu||!ator.ia||ator.st==='morto'||!nuvem.mestre)return;
-const ficha=abrir(ator.k),participantes=(st.ps||[]).map((o,i)=>({...o,i})),inimigos=participantes.filter(o=>o.l!==ator.l&&o.st!=='morto'),aliados=participantes.filter(o=>o.l===ator.l&&o.st!=='morto');if(!inimigos.length)return;
-const vidaPct=o=>{const f=o.k?abrir(o.k):{},max=Math.max(1,+f.hpx||60),hp=f.hpc==null?max:Math.max(0,+f.hpc||0);return hp/max};
-const alvoFraco=(grupo)=>[...grupo].sort((a,b)=>vidaPct(a)-vidaPct(b))[0];
-const mana=Math.max(0,+ficha.mpc||0),habilidades=[0,1,2].filter(i=>ficha['habs'+i]&&['dano','cura'].includes(ficha['tipo'+i])&&mana>=(+ficha['custo'+i]||0));
-const cura=habilidades.find(i=>ficha['tipo'+i]==='cura'),dano=habilidades.find(i=>ficha['tipo'+i]==='dano');let acao='atacar',h=null,alvos=[alvoFraco(inimigos).i];
-const ferido=alvoFraco(aliados.filter(o=>o.k&&vidaPct(o)<.62));
-if(cura!==undefined&&ferido){acao='habilidade';h=cura;alvos=[ferido.i]}else if(dano!==undefined){acao='habilidade';h=dano;alvos=[alvoFraco(inimigos).i]}
-await ok(db.rpc('declarar',{c:id,acao,alvos,h}));
-}catch(e){numero('A IA não conseguiu agir: '+(e.message||e),'#ff6b5e')}
-finally{iaExecutando.delete(token);marca8='';setTimeout(()=>combate().catch(()=>{}),220)}}
+let fechado=0,marca8='',antes8={};const volta=E('button',{id:'volta',textContent:'⚔️ Voltar ao combate',hidden:true,onclick(){fechado=0;marca8='';combate()}});document.body.append(volta);
 // --- COMBATE EM EQUIPES: desenha turnos; o banco (revelar) resolve ---
 async function combate(){const[x]=await ok(db.from('combates').select().eq('sala',nuvem.sala).eq('feito',false).order('id',{ascending:false}).limit(1));
 if(!x){$('combate')?.remove();volta.hidden=true;return}if(fechado===x.id){volta.hidden=false;return}volta.hidden=true;
-const s=x.estado,ps=s.ps,p=ps[s.vez],pend=s.pend,minha=p.dono===nuvem.eu,m=JSON.stringify(s);if(m===marca8&&$('combate'))return;marca8=m;
+const s=x.estado,ps=s.ps,p=ps[s.vez],pend=s.pend,minha=p.m?nuvem.mestre:p.dono===nuvem.eu,m=JSON.stringify(s);if(m===marca8&&$('combate'))return;marca8=m;
 const tela=$('combate')||document.body.appendChild(E('div',{id:'combate'}));
 const pl=palco(s.cen,ps.map((o,i)=>({l:o.l,s:o.s??monstro(o.n),n:o.n+(o.postura?' · '+o.postura:''),pct:pctDe(o.k,o.st),vez:i===s.vez,cor:o.cor,fx:o.fx,dado:(s.dados||[]).filter(q=>q.i===i).map(q=>q.v).join(' · ')||null})),(ps.find(o=>o.dono===nuvem.eu&&(!nuvem.mestre||o.m))||{}).l);
 const ordem=ps.map((o,i)=>i);ordem.forEach((i,j)=>{const o=ps[i],b=pl.bs[j],c=x.id+':'+i,r={bem:0,ferido:1,morrendo:2,morto:3};if(o.st==='morto')b.toca(3,false);else if(r[o.st]>r[antes8[c]]||(s.ult||'').includes(o.n+' levou'))b.toca(2,false);antes8[c]=o.st});
-const corpo=E('div'),tituloTurno=E('h2',{textContent:`Vez de ${p.n}${s.restam>1?' (2 ações)':''}`}),painelIA=E('div',{className:'ia-panel'});
-if(nuvem.mestre&&ps.some(o=>o.dono===nuvem.eu)){painelIA.append(E('b',{textContent:'Controle dos personagens do Mestre'}),E('p',{textContent:'Manual: você escolhe cada ação. IA automática: decide entre cura, habilidade ofensiva e ataque.'}));ps.forEach((o,i)=>{if(o.dono!==nuvem.eu)return;const seletor=E('select',{ariaLabel:'Controle de '+o.n},new Option('Manual','manual'),new Option('IA automática','ia'));seletor.value=o.ia?'ia':'manual';seletor.disabled=o.st==='morto';seletor.onchange=async()=>{const ia=seletor.value==='ia',anterior=o.ia?'ia':'manual';seletor.disabled=true;try{await ok(db.rpc('definir_ia_combate',{c:x.id,participante:i,habilitada:ia}));marca8='';await combate()}catch(e){seletor.value=anterior;numero('Não foi possível alterar o controle: '+(e.message||e),'#ff6b5e')}finally{seletor.disabled=false}};painelIA.append(E('label',{className:'ia-item'},E('span',{textContent:o.n+(o.st==='morto'?' · Fora de combate':'')}),seletor))})}
-tela.replaceChildren(tituloTurno,...(painelIA.children.length?[painelIA]:[]),pl.el,E('p',{textContent:s.ult||''}),corpo);
+const corpo=E('div');tela.replaceChildren(E('h2',{textContent:`Vez de ${p.n}${s.restam>1?' (2 ações)':''}`}),pl.el,E('p',{textContent:s.ult||''}),corpo);
 if(pend){corpo.append(E('p',{textContent:`${p.n} escolheu: ${pend.acao}`+(pend.alvos.length?' em '+pend.alvos.map(i=>ps[i].n).join(', '):'')}),nuvem.mestre?E('div',{className:'row'},E('button',{textContent:'🎭 Revelar!',onclick:async()=>{await chama('revelar',{c:x.id});boom('#ffffff')}}),E('button',{textContent:'Refazer escolha',onclick:()=>chama('refazer',{c:x.id})})):E('p',{textContent:'Esperando o mestre revelar…'}))}
-else if(p.dono===nuvem.eu&&p.ia&&nuvem.mestre){corpo.append(E('p',{className:'ia-thinking',textContent:'✦ A IA está avaliando o campo e escolhendo uma ação…'}));setTimeout(()=>executarIA(x.id,s.vez),360)}
 else if(minha){const f=abrir(p.k),habv=[0,1,2].filter(i=>f['habs'+i]&&f['tipo'+i]&&!f['tipo'+i].startsWith('p'));
 const ac=E('select',{ariaLabel:'Ação'},...[['atacar','⚔️ Atacar'],['defender','🛡️ Defender'],['desviar','💨 Desviar'],['contra','↩️ Contra-atacar'],...(habv.length?[['habilidade','✨ Habilidade']]:[]),...([0,1,2].some(i=>f['itens'+i]&&f['bat'+i])?[['item','🎒 Item']]:[]),['pular','⏭️ Pular (2 ações depois)']].map(([v,t])=>new Option(t,v)));
 const hs=E('select',{ariaLabel:'Habilidade'},...habv.map(i=>new Option(f['habs'+i].split(':')[0],i))),al=E('div',{className:'row'});
@@ -1120,7 +971,7 @@ const linhas=ef.map(e=>`${e.n}: ${OQUE[e.o]||e.o}${e.m&&e.o==='modificar'?' '+e.
 for(const a of['For','Des','Con','Sab','Int','Car']){const ms=ef.filter(e=>e.o==='modificar'&&['todos',a].includes(e.at||'todos')).map(e=>e.m);if(!ms.length)continue;const base=+data[a]||0,x=Math.max(1,...ms.filter(m=>m[0]==='x').map(m=>+m.slice(1))),s=ms.filter(m=>m[0]!=='x').reduce((t,m)=>t+ +m,0);linhas.push(`${a}: ${base} → ${base*x+s}`)}
 atual.className=linhas.length?'carta':'';atual.textContent=linhas.join('\n')};
 const at7=nuvem.atualiza;nuvem.atualiza=k=>{at7(k);if(k===mesa.ativa)temporaria()};const tk7=trocar;trocar=k=>{tk7(k);temporaria()};temporaria();
-menu.insertBefore(E('button',{textContent:'Feedbacks',onclick:mural}),menu.children[1]);menu.append(E('p',{textContent:'versão 28/12 · Edição Nocturna'}));
+menu.insertBefore(E('button',{textContent:'Feedbacks',onclick:mural}),menu.children[1]);menu.append(E('p',{textContent:'versão 27/12-d'}));
 if(nuvem.mestre){const lista=E('div'),ver=async()=>{const m=await ok(db.from('membros').select().eq('sala',nuvem.sala));const esp=m.filter(x=>x.espectador);
 lista.replaceChildren(...(esp.length?esp.map(x=>{const s=E('select',{ariaLabel:'Ficha'},...mesa.lista.filter(k=>!abrir(k).monstro).map(k=>new Option(nomeDe(k),k)));return E('div',{className:'row'},E('b',{textContent:x.nome}),s,E('button',{textContent:x.proposta?'Propor outra':'Propor ficha',async onclick(){await ok(db.rpc('propor_ficha',{s:nuvem.sala,u:x.uid,k:s.value}));numero('Proposta enviada','#69d678');ver()}}))}):[E('p',{textContent:'Ninguém assistindo.'})]))};
 const bloco=E('details',{ontoggle(){if(bloco.open)ver()}},E('summary',{textContent:'Espectadores'}),lista,E('p',{textContent:'Quem aceitar passa a ser dono da ficha.'}));menu.append(bloco)}
