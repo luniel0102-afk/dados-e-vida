@@ -338,7 +338,8 @@ input,select,textarea{border-radius:.6rem!important;transition:border-color .15s
 *{scrollbar-width:thin;scrollbar-color:#8a7440 transparent}
 @media(prefers-reduced-motion:reduce){.tab,.carta,#menu>*{animation:none!important}}
 section,#chat,#roll,#minilog{background-color:#101016d6!important}
-</style></head><body><div id="porta"><h1>Mesa de RPG</h1><p id="versao">versão 28/12</p><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div><button id="conv">Entrar como convidado</button></div>
+.acoes{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem;width:100%;max-width:26rem;margin:.4rem auto}.acoes button{min-height:56px;font-size:1.35rem}#desfazer{width:100%;margin-top:.6rem}
+</style></head><body><div id="porta"><h1>Mesa de RPG</h1><p id="versao">versão 29/12</p><div id="logar" hidden><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><button id="olho" aria-pressed="false">👁 Mostrar senha</button><div class="row"><button id="in">Entrar</button><button id="cad">Criar conta</button></div><button id="conv">Entrar como convidado</button></div>
 <div id="salas" hidden><input id="apelido" placeholder="Nome do seu herói"><input id="cod" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><div class="row"><button id="entra">Entrar na sala</button><button id="criar">Criar sala (mestre)</button><button id="olhar">Assistir</button></div><h3>Minhas salas</h3><div class="row" id="minhas"></div><h3>Salas públicas</h3><div class="row" id="publicas"></div><button id="sair">Sair da conta</button></div><p id="perro" aria-live="polite"></p></div><main><p id="estado"></p><div class="row"><button id="copiar">Copiar código</button><button id="vis" hidden></button><button id="trocarsala">Trocar de sala</button><button id="sairjogo">Trocar de conta</button></div>
 <div class="row"><select id="quem" aria-label="Ficha ativa"></select><button id="nh">+ Herói</button><button id="nm">+ Monstro</button></div>
 <details><summary>Salvar ou apagar ficha</summary><div class="row"><button id="salvar">Salvar ficha</button><button id="apagar">Apagar ficha</button></div><textarea id="codigo" aria-label="Código da ficha" placeholder="Código de backup da ficha" style="min-height:4rem"></textarea><div class="row"><button id="carregar">Carregar código</button></div><p id="aviso" aria-live="polite"></p></details>
@@ -669,7 +670,7 @@ nuvem.vitrine=vitrine;nuvem.bib=()=>{publica();mostraBib()};mostraBib();besta();
 // ===== batalha com sprites =====
 const Q=[6,6,4,4,6,6,4,4,6,7,4,4,6,8,4,4,6,6,4,4,6,6,4,4,6,6,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,8,4,4],LADO=224;let NS=7;
 const ACOES={atacar:'⚔️ Atacar',defender:'🛡️ Defender',desviar:'💨 Desviar',contra:'↩️ Contra-atacar',habilidade:'✨ Habilidade',item:'🎒 Item'};
-const monstro=n=>1+[...(n||'Mestre')].reduce((a,c)=>a+c.charCodeAt(0),0)%3;
+const monstro=n=>{const h=[...(n||'Mestre')].reduce((a,c)=>(a*31+c.charCodeAt(0))%100003,7);const l=[1,2,3,7,8,9,10,...Array.from({length:80},(_,i)=>100+i)];return l[h%l.length]};
 // --- anima um personagem de sprites.png. Q = quadros por linha ---
 function boneco(c,flip){
 if(c>=100){const e=E('div',{className:'spr mon'}),s=E('div',{},e);e.style.backgroundPosition=`${(c-100)%10/9*100}% ${((c-100)/10|0)/7*100}%`;
@@ -985,7 +986,7 @@ const linhas=ef.map(e=>`${e.n}: ${OQUE[e.o]||e.o}${e.m&&e.o==='modificar'?' '+e.
 for(const a of['For','Des','Con','Sab','Int','Car']){const ms=ef.filter(e=>e.o==='modificar'&&['todos',a].includes(e.at||'todos')).map(e=>e.m);if(!ms.length)continue;const base=+data[a]||0,x=Math.max(1,...ms.filter(m=>m[0]==='x').map(m=>+m.slice(1))),s=ms.filter(m=>m[0]!=='x').reduce((t,m)=>t+ +m,0);linhas.push(`${a}: ${base} → ${base*x+s}`)}
 atual.className=linhas.length?'carta':'';atual.textContent=linhas.join('\n')};
 const at7=nuvem.atualiza;nuvem.atualiza=k=>{at7(k);if(k===mesa.ativa)temporaria()};const tk7=trocar;trocar=k=>{tk7(k);temporaria()};temporaria();
-menu.insertBefore(E('button',{textContent:'Feedbacks',onclick:mural}),menu.children[1]);menu.append(E('p',{textContent:'versão 28/12'}));
+menu.insertBefore(E('button',{textContent:'Feedbacks',onclick:mural}),menu.children[1]);menu.append(E('p',{textContent:'versão 29/12'}));
 if(nuvem.mestre){const lista=E('div'),ver=async()=>{const m=await ok(db.from('membros').select().eq('sala',nuvem.sala));const esp=m.filter(x=>x.espectador);
 lista.replaceChildren(...(esp.length?esp.map(x=>{const s=E('select',{ariaLabel:'Ficha'},...mesa.lista.filter(k=>!abrir(k).monstro).map(k=>new Option(nomeDe(k),k)));return E('div',{className:'row'},E('b',{textContent:x.nome}),s,E('button',{textContent:x.proposta?'Propor outra':'Propor ficha',async onclick(){await ok(db.rpc('propor_ficha',{s:nuvem.sala,u:x.uid,k:s.value}));numero('Proposta enviada','#69d678');ver()}}))}):[E('p',{textContent:'Ninguém assistindo.'})]))};
 const bloco=E('details',{ontoggle(){if(bloco.open)ver()}},E('summary',{textContent:'Espectadores'}),lista,E('p',{textContent:'Quem aceitar passa a ser dono da ficha.'}));menu.append(bloco)}
@@ -1050,7 +1051,7 @@ const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.ap
 // --- fundo: estrelas (padrão), olhos ou nenhum; fica parado se o aparelho pede menos movimento ---
 const v=el('video',{id:'fundoVideo',muted:true,loop:true,autoplay:true,playsInline:true});v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');document.body.prepend(v);
 let esc='estrelas';try{esc=localStorage.fundoVideo||esc}catch(e){}
-const poe=n=>{esc=n;try{localStorage.fundoVideo=n}catch(e){}v.hidden=n==='nenhum';if(n!=='nenhum'){v.src=`fundo_${n}.mp4`;matchMedia('(prefers-reduced-motion:reduce)').matches?v.pause():v.play()?.catch(()=>{})}};poe(esc);
+const poe=n=>{esc=n;try{localStorage.fundoVideo=n}catch(e){}v.hidden=n==='nenhum';if(n!=='nenhum'){v.src=`fundo_${n}.mp4?v=2`;matchMedia('(prefers-reduced-motion:reduce)').matches?v.pause():v.play()?.catch(()=>{})}};poe(esc);
 document.addEventListener('pointerdown',()=>{if(!v.hidden&&v.paused)v.play()?.catch(()=>{})},{once:true});
 const escolha=el('label',{id:'escFundo'},'Fundo animado ',el('select',{onchange(){poe(this.value)}},new Option('Estrelas','estrelas'),new Option('Olhos','olhos'),new Option('Nenhum','nenhum')));escolha.lastChild.value=esc;
 // --- valores: escolher quantidade + dado (só o mestre pode usar número fixo) ---
@@ -1087,6 +1088,27 @@ function ia(){
   const op=[...acao.options].map(o=>o.value),r=Math.random();acao.value=op.includes('habilidade')&&r<.45?'habilidade':r<.9?'atacar':op.includes('defender')?'defender':'atacar';acao.dispatchEvent(new Event('change'));
   const alvos=[...c.querySelectorAll('button[aria-pressed]')];if(alvos.length)alvos[Math.random()*alvos.length|0].click();conf.click()},1200)}
  if(auto[nome])joga()}
+})();
+</script>
+<script>
+// ===== TURNO COM BOTÕES GRANDES e DESFAZER (mestre) =====
+(()=>{const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e};
+// --- a lista "Ação" vira botões; a lista continua existindo por baixo e é quem guarda a escolha ---
+function botoes(sel){sel.dataset.botoes=1;const caixa=el('div',{className:'acoes'});
+const marca=()=>[...caixa.children].forEach(b=>b.ariaPressed=String(b.value===sel.value));
+for(const o of sel.options)caixa.append(el('button',{type:'button',value:o.value,textContent:o.textContent.replace(/^[^A-Za-zÀ-ú]+/,''),onclick(){sel.value=this.value;sel.dispatchEvent(new Event('change'));marca()}}));
+sel.addEventListener('change',marca);sel.hidden=true;sel.after(caixa);marca()}
+// --- histórico de vida/mana que o SERVIDOR mudou (batalhas), para o mestre poder desfazer ---
+const pilha=[];let antes={};
+const foto=()=>{if(typeof nuvem==='undefined'||!nuvem.mestre)return;const lote=[];
+for(const[k,f]of Object.entries(nuvem.store)){if(!k.startsWith('ficha'))continue;const a=antes[k],n={hpc:f.hpc,mpc:f.mpc,meu:!!nuvem.espera[k]};
+if(a&&!n.meu&&!a.meu&&(a.hpc!==n.hpc||a.mpc!==n.mpc))lote.push({k,hpc:a.hpc??f.hpx??60,mpc:a.mpc??f.mpx??20,nome:f.nome});antes[k]=n}
+if(lote.length){pilha.push(lote);if(pilha.length>10)pilha.shift();rotulo()}};
+const desf=el('button',{id:'desfazer',onclick(){const l=pilha.pop();if(!l)return;for(const x of l){const f=nuvem.store[x.k];if(!f)continue;f.hpc=String(x.hpc);f.mpc=String(x.mpc);nuvem.grava(x.k,f);antes[x.k]={hpc:f.hpc,mpc:f.mpc,meu:true};nuvem.atualiza(x.k)}rotulo()}});
+const rotulo=()=>{const l=pilha[pilha.length-1];desf.disabled=!l;desf.textContent=l?'Desfazer vida/mana de '+l.map(x=>x.nome||'ficha').join(', '):'Nada para desfazer'};rotulo();
+setInterval(foto,800);
+new MutationObserver(()=>{document.querySelectorAll('select[aria-label="Ação"]:not([data-botoes])').forEach(botoes);
+const gm=document.getElementById('gm');if(gm&&!gm.contains(desf))gm.append(desf)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body></html>
